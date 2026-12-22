@@ -138,7 +138,7 @@ header{background:var(--deep);color:var(--paper);border-bottom:3px solid var(--a
 .tag{color:var(--ink)}.tag b{background:var(--cream);border-radius:999px;padding:5px 12px;box-shadow:0 3px 0 var(--apricot)}.tag:hover b,.tag.on b{background:var(--apricot)}.tag i{background:var(--paper)}
 #hero .tag b{font-weight:700}
 /* directory band */
-#dir{background:var(--deep);color:var(--paper);border-block:3px solid var(--apricot)}
+#dir{background:var(--deep);color:var(--paper);border-top:3px solid var(--apricot)}
 #dir h2{color:var(--paper);text-shadow:4px 4px 0 var(--apricot)}
 input[type=search],select{background:var(--paper);color:var(--ink);border:2px solid var(--cream-2)}
 .list a:hover{background:var(--night)}
