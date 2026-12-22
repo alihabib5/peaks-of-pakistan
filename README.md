@@ -49,7 +49,8 @@ The Vercel Hobby plan is for non-commercial use. The A/B event receiver in `func
 |---|---|
 | `src/data/peaks.json` | The peak list: id, name, height, position, range, Urdu name |
 | `src/data/terrain.json` | Terrain index: the area each model covers, summit position, the height check, and the Makra route |
-| `public/terrain/<id>.png` | Terrain models: 16-bit heights packed in PNG, height in metres = (R × 256 + G) / 4 |
+| `public/terrain/<id>.webp` | Terrain models, one height about every 31 m: heights packed in lossless WebP, metres = (R × 256 + G) / 4. `card/` holds small copies for the featured cards |
+| `scripts/terrain.py` | Builds the terrain models from Mapzen elevation tiles and repairs holes, spikes and seams in the source data |
 | `src/data/guides.ts` | Planned guides, featured peaks, notes for planned guides |
 | `src/data/makra.ts` | Makra Peak stops and texts |
 | `src/scripts/engine.ts` | The shared 3D engine (terrain, lighting, shadows, route, labels, card stills) |
@@ -59,7 +60,7 @@ The Vercel Hobby plan is for non-commercial use. The A/B event receiver in `func
 ## Adding a peak
 
 1. Add it to `src/data/peaks.json` with a lower-case id.
-2. Build its terrain PNG and add its entry to `src/data/terrain.json`.
+2. Add its entry to `src/data/terrain.json`, then build its model: `python scripts/terrain.py <tiles folder> --only <id>` and `python scripts/terrain.py <tiles folder> --index`. The tiles folder holds the downloaded Mapzen terrain tiles, which are not part of this project.
 3. Run `npm run check`, then `npm run build`.
 
 ## Adding a route guide

@@ -13,6 +13,7 @@ const unconfirmed = PEAKS.filter((p) => TERRAIN[p.id]?.ok === false).length;
 
     <h2>How the 3D is made</h2>
     <p>Every model is built from open elevation data on a 30 m grid. Sharp summits come out a little low at that resolution, so where the terrain agrees with the published height we raise the summit point to that height and blend the slope around it.</p>
+    <p>The shape of each mountain comes from that data. Its colours do not: snow, rock, grass and forest are drawn by rules based on height, steepness and direction, and the finest rock and forest texture is added for realism. They are not photographs, and holes in the source data are filled in from the slopes around them.</p>
     <p>For {unconfirmed} of the {PEAKS.length} peaks the terrain does not confirm the listed height or position. Their pages say so, and their models show the terrain as measured.</p>
 
     <h2>Using this site safely</h2>

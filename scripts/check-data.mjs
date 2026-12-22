@@ -13,9 +13,9 @@ for (const p of peaks) {
   for (const f of ['n', 'e', 'la', 'lo', 'g']) if (p[f] == null || p[f] === '') errors.push(`${p.id}: missing ${f}`);
   if (!(p.la > 23 && p.la < 38 && p.lo > 60 && p.lo < 78)) errors.push(`${p.id}: position outside Pakistan's box`);
   if (!terrain[p.id]) errors.push(`${p.id}: no terrain model in terrain.json`);
-  else if (!existsSync(`public/terrain/${p.id}.png`)) errors.push(`${p.id}: public/terrain/${p.id}.png is missing`);
+  else if (!existsSync(`public/terrain/${p.id}.webp`)) errors.push(`${p.id}: public/terrain/${p.id}.webp is missing`);
 }
-for (const k of ['nanga-home', 'makra']) if (!existsSync(`public/terrain/${k}.png`)) errors.push(`public/terrain/${k}.png is missing`);
+for (const k of ['nanga-home', 'makra']) if (!existsSync(`public/terrain/${k}.webp`)) errors.push(`public/terrain/${k}.webp is missing`);
 if (!terrain.makra?.route?.length) errors.push('makra: route is missing');
 
 const unconfirmed = peaks.filter((p) => terrain[p.id]?.ok === false).map((p) => p.n);

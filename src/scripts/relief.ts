@@ -3,8 +3,8 @@ import type { Peak, TerrainMeta } from '../lib/peaks';
 
 export async function relief(c: HTMLCanvasElement, TERRAIN: Record<string, TerrainMeta>, BY: Record<string, Peak>) {
   const k = c.dataset.k!, m = TERRAIN[k];
-  const bm = await createImageBitmap(await (await fetch(`/terrain/${k}.png`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-  const N = bm.width, o = document.createElement('canvas');
+  const bm = await createImageBitmap(await (await fetch(`/terrain/card/${k}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const N = bm.width, f = N / m.n!, o = document.createElement('canvas');
   o.width = N; o.height = bm.height;
   const x = o.getContext('2d', { willReadFrequently: true })!;
   x.drawImage(bm, 0, 0);
@@ -17,7 +17,7 @@ export async function relief(c: HTMLCanvasElement, TERRAIN: Record<string, Terra
   const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const W = c.width, Hh = c.height, g = c.getContext('2d')!, img = g.createImageData(W, Hh);
   const cell = (m.km! * 1000) / N, span = N * 0.8, sc = span / W;
-  const y0 = Math.min(N - 2 - Hh * sc, Math.max(1, m.summit![0] - Hh * sc * 0.55)), x0 = Math.min(N - 2 - span, Math.max(1, m.summit![1] - span / 2));
+  const y0 = Math.min(N - 2 - Hh * sc, Math.max(1, m.summit![0] * f - Hh * sc * 0.55)), x0 = Math.min(N - 2 - span, Math.max(1, m.summit![1] * f - span / 2));
   const arid = BY[k].g === 'South and west', snow = BY[k].e < 4300 ? 4600 : 4900, lx = -0.5, ly = -0.5, lz = 0.707;
   for (let v = 0; v < Hh; v++) for (let u = 0; u < W; u++) {
     const X = Math.min(N - 3, Math.max(1, x0 + u * sc)), Y = Math.min(N - 3, Math.max(1, y0 + v * sc)), e = B(X, Y);

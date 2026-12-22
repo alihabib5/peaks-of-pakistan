@@ -44,7 +44,7 @@ export function initDirectory() {
   svg.onclick = (e) => { const id = (e.target as SVGElement).dataset?.id; if (id && hrefs[id]) location.href = hrefs[id]; };
   const list = root.querySelector('#list') as HTMLElement;
   list.onpointerover = (e) => hot((e.target as HTMLElement).closest('a')?.dataset.id);
-  list.onfocusin = (e) => hot((e.target as HTMLElement).dataset.id);
+  list.addEventListener('focusin', (e) => hot((e.target as HTMLElement).dataset.id));
 
   function filter() {
     const s = norm(q.value), g = rg.value, [a, b] = ht.value.split('-').map(Number);

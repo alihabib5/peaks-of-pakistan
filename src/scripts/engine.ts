@@ -1,5 +1,7 @@
 // Shared 3D terrain engine. One WebGL renderer per page, drawn on demand.
-// Terrain models are 16-bit heights packed in PNGs: height (m) = (R*256 + G) / 4.
+// Terrain models are 16-bit heights packed in lossless WebP: height (m) = (R*256 + G) / 4.
+// The mesh carries the shape. Slope, shading and cast shadow come from textures at the full
+// resolution of the elevation data, and the shader adds rock, scree, snow and forest on top.
 import * as T from 'three';
 import type { Peak, TerrainMeta } from '../lib/peaks';
 
@@ -19,21 +21,63 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const LOW = ['makra', 'miranjani', 'mushkpuri', 'ganga-choti', 'pir-chinasi', 'musa-ka-musalla', 'tilla-jogian'];
 
-const VERT = `attribute float h,sh,ao;varying float vh,vs,va,vd;varying vec3 vn,vp;
-void main(){vh=h;vs=sh;va=ao;vn=normal;vp=position;vec4 m=modelViewMatrix*vec4(position,1.);vd=length(m.xyz);gl_Position=projectionMatrix*m;}`;
-const FRAG = `uniform vec3 sun,sunC,sky,fogC;uniform float fog,snow,green,aut;varying float vh,vs,va,vd;varying vec3 vn,vp;
-float H(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float N(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}
-float F(vec2 p){return N(p)*.5+N(p*2.1+3.)*.3+N(p*4.3+7.)*.2;}
-void main(){vec3 n=normalize(vn);float a=F(vp.xz*5.),b=F(vp.xz*26.);
-n=normalize(n+vec3(N(vp.xz*60.)-.5,0.,N(vp.xz*60.+9.)-.5)*.22);float hh=vh+(a-.5)*700.,st=1.-n.y;
-vec3 forest=mix(vec3(.13,.25,.17),vec3(.33,.27,.13),aut),mead=mix(vec3(.42,.52,.22),vec3(.62,.47,.2),aut),dry=vec3(.56,.47,.36),rock=vec3(.38,.36,.35),scree=vec3(.55,.51,.46);
-vec3 low=mix(forest,mead,smoothstep(2500.,3150.,hh+b*300.));low=mix(low,scree,smoothstep(3650.,4200.,hh));
-vec3 bare=mix(dry,scree,smoothstep(2800.,4200.,hh));vec3 c=mix(bare,low,green);c*=.8+.4*b;
-c=mix(c,rock*(.75+.5*b),smoothstep(.22,.48,st));
-float s=smoothstep(snow-220.,snow+320.,hh)*(1.-smoothstep(.27,.5,st+(b-.5)*.22));c=mix(c,vec3(.93,.96,.98),s);
-float d=max(dot(n,sun),0.)*vs;vec3 L=sunC*d*1.45+sky*(.42+.38*n.y)*va;vec3 o=c*L;
-o=mix(o,fogC,1.-exp(-pow(vd*fog,1.6)));o=pow(clamp(o,0.,1.),vec3(1./1.9));gl_FragColor=vec4(o,1.);}`;
+const VERT = `uniform vec4 uvT;varying vec3 vp;varying vec2 vt;varying float vd;
+void main(){vp=position;vt=(position.xz+uvT.xy)*uvT.zw;vec4 m=modelViewMatrix*vec4(position,1.);vd=length(m.xyz);gl_Position=projectionMatrix*m;}`;
+const FRAG = `precision mediump sampler3D;uniform sampler3D noi;uniform sampler2D surf,shd;uniform vec3 sun,sunC,sky,fogC;uniform vec2 hs;uniform float fog,snow,green,aut,kpu;varying vec3 vp;varying vec2 vt;varying float vd;
+// noise value and gradient, from a precomputed tile
+vec4 N(vec3 x){vec4 t=texture(noi,x/16.);return vec4(t.x,(t.yzw-.5)*4.);}
+void main(){
+vec4 S=texture2D(surf,vt,-.8);vec3 n;n.xz=S.xy*2.-1.;n.y=sqrt(max(.02,1.-dot(n.xz,n.xz)));n=normalize(n);
+float cv=S.a*2.-1.,st=1.-n.y,hm=vp.y*hs.x+hs.y;vec3 P=vp*kpu;
+// fine relief, in km; each octave fades out before it gets smaller than a pixel
+float px=length(fwidth(P)),v=0.,rv=0.,am=.34,fr=15.;vec3 g=vec3(0.),rg=vec3(0.),q=P*vec3(1.,.5,1.);q+=(N(P*4.).yzw)*.012;
+mat3 M=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6),A=M; // turned at every octave, so no grid shows
+for(int i=0;i<OCT;i++){float w=clamp(1.7-px*fr*1.15,0.,1.)*am;vec4 t=N(A*q*fr+float(i)*19.);t.yzw=t.yzw*A;A=M*A;float e=t.x-.5;v+=w*e;g+=w*t.yzw;rv+=w*(.5-2.*abs(e));rg-=w*2.*sign(e)*t.yzw;am*=.85;fr*=2.15;}
+float big=N(P*.9+5.).x,mid=N(P*2.6+11.).x,hh=hm+(mid-.5)*300.+v*260.;
+// ground cover
+float fn=.5+v*1.7;float cliff=smoothstep(fn-.3,fn+.3,mix(-.35,1.35,smoothstep(.1,.34,st+cv*.05))),north=-n.z;
+vec3 rock=mix(vec3(.235,.21,.19),vec3(.2,.198,.2),smoothstep(.3,.7,big));rock=mix(rock,vec3(.31,.265,.22),smoothstep(.55,.85,mid)*.5);
+rock=mix(rock,vec3(.29,.225,.145),smoothstep(3900.,2700.,hm)*.75);rock*=.8+.75*rv+.08*sin(hm*.05+big*9.+mid*6.);
+vec3 scree=vec3(.37,.33,.285)*(.95+.7*v),dry=vec3(.46,.36,.245)*(.95+.7*v);
+float tl=smoothstep(3300.,2950.,hh-north*180.+cv*120.),can=smoothstep(-.06,.1,v);
+vec3 forest=mix(vec3(.045,.095,.05),mix(vec3(.12,.2,.09),vec3(.42,.27,.08),aut),can),mead=mix(vec3(.2,.26,.085),vec3(.42,.31,.12),aut)*(.95+.7*v);
+float wood=tl*smoothstep(.34,.6,mid+north*.22-cv*.15+(3000.-hm)*.00022);
+vec3 low=mix(mead,forest,wood);low=mix(low,scree,smoothstep(3600.,4250.,hh));
+vec3 c=mix(mix(dry,scree,smoothstep(2800.,4200.,hh)),low,green);
+c=mix(c,rock,cliff*(1.-.55*wood*green));
+float s=smoothstep(snow-500.,snow+500.,hm+(mid-.5)*300.+north*260.-cv*240.);
+s*=1.-smoothstep(.17,.47,st+cv*.06-smoothstep(snow-200.,snow+1900.,hm)*.09);s=smoothstep(fn-.2,fn+.2,mix(-.3,1.3,s));
+c=mix(c,vec3(.8,.84,.89)*(1.+.16*v),s);
+float bump=mix(mix(.22,.5,cliff),.42,wood*green)*(1.-.75*s);g=mix(g,rg*.85,cliff*(1.-s)*(1.-wood*green));n=normalize(n-bump*(g-dot(g,n)*n));
+// light: sun with cast shadow, open sky, and light bounced off the slopes around
+float sh=texture2D(shd,vt).r,d=max(dot(n,sun),0.)*sh,ao=S.b*1.3;
+vec3 L=sunC*d*1.75+sky*(.26+.34*n.y)*mix(ao,ao*ao,.5)+sunC*sky*.14*ao*(1.-.5*n.y);
+vec3 o=c*L;o*=.82;o=o*(2.51*o+.03)/(o*(2.43*o+.59)+.14);o=pow(clamp(o,0.,1.),vec3(1./2.));
+o=mix(o,fogC,1.-exp(-pow(vd*fog,1.6)));
+vec2 ed=min(vt,1.-vt);float al=smoothstep(.001,.05,min(ed.x,ed.y)+(mid-.5)*.02);gl_FragColor=vec4(o*al,al);}`;
+
+/** Tileable value noise with its gradient: 16 cells a side, 4 points a cell. */
+function noiseTile() {
+  const C = 16, Q = 4, n = C * Q, v = new Float32Array(C * C * C), d = new Uint8Array(n * n * n * 4);
+  let r = 12345;
+  for (let i = 0; i < v.length; i++) { r = (Math.imul(r, 1103515245) + 12345) & 0x7fffffff; v[i] = r / 0x7fffffff; }
+  const at = (x: number, y: number, z: number) => v[(z % C) * C * C + (y % C) * C + (x % C)];
+  const f = [...Array(Q)].map((_, i) => i / Q), u = f.map((w) => w * w * w * (w * (w * 6 - 15) + 10)), g = f.map((w) => 30 * w * w * (w * (w - 2) + 1));
+  const by = (x: number) => clamp(Math.round(x * 255), 0, 255);
+  for (let z = 0, o = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++, o += 4) {
+    const X = x >> 2, Y = y >> 2, Z = z >> 2, a = x & 3, b = y & 3, c = z & 3;
+    const p = at(X, Y, Z), k1 = at(X + 1, Y, Z) - p, k2 = at(X, Y + 1, Z) - p, k3 = at(X, Y, Z + 1) - p;
+    const k4 = at(X + 1, Y + 1, Z) - p - k1 - k2, k5 = at(X, Y + 1, Z + 1) - p - k2 - k3, k6 = at(X + 1, Y, Z + 1) - p - k1 - k3;
+    const k7 = at(X + 1, Y + 1, Z + 1) - p - k1 - k2 - k3 - k4 - k5 - k6;
+    d[o] = by(p + k1 * u[a] + k2 * u[b] + k3 * u[c] + k4 * u[a] * u[b] + k5 * u[b] * u[c] + k6 * u[c] * u[a] + k7 * u[a] * u[b] * u[c]);
+    d[o + 1] = by(0.5 + (g[a] * (k1 + k4 * u[b] + k6 * u[c] + k7 * u[b] * u[c])) / 4);
+    d[o + 2] = by(0.5 + (g[b] * (k2 + k5 * u[c] + k4 * u[a] + k7 * u[c] * u[a])) / 4);
+    d[o + 3] = by(0.5 + (g[c] * (k3 + k6 * u[a] + k5 * u[b] + k7 * u[a] * u[b])) / 4);
+  }
+  const t = new T.Data3DTexture(d as any, n, n, n);
+  t.format = T.RGBAFormat; t.minFilter = t.magFilter = T.LinearFilter; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.needsUpdate = true;
+  return t;
+}
 
 interface Heights { h: Float32Array; w: number; H: number }
 
@@ -44,12 +88,13 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
   R.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2));
   const S = new T.Scene();
   const cam = new T.PerspectiveCamera(38, 1, 0.05, 80);
+  const small = innerWidth < 700 || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 700);
   const U = {
+    noi: { value: noiseTile() }, surf: { value: null as T.Texture | null }, shd: { value: null as T.Texture | null }, uvT: { value: new T.Vector4() }, hs: { value: new T.Vector2() }, kpu: { value: 2 },
     sun: { value: new T.Vector3() }, sunC: { value: new T.Color() }, sky: { value: new T.Color() }, fogC: { value: new T.Color() },
     fog: { value: 0.02 }, snow: { value: 4500 }, green: { value: 1 }, aut: { value: 0 }, pi: { value: 0 },
   };
-  const terr = new T.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG });
-  const side = new T.MeshBasicMaterial({ color: 0x33484b, side: T.DoubleSide });
+  const terr = new T.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, defines: { OCT: small ? 3 : 4 } });
 
   let cur: any = null, ctl: any = null, host: HTMLElement | null = null, dirty = true, mode: Mode | '' = '';
   let snowP: any = null, tags: { el: HTMLElement; p: T.Vector3; i?: number }[] = [];
@@ -58,7 +103,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
 
   function img(k: string): Promise<Heights> {
     return (cache[k] ??= (async () => {
-      const blob = await (await fetch(`/terrain/${k}.png`)).blob();
+      const blob = await (await fetch(`/terrain/${k}.webp`)).blob();
       const i = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
       const c = document.createElement('canvas');
       c.width = i.width; c.height = i.height;
@@ -70,49 +115,62 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     })());
   }
 
-  function build(k: string, g: Heights) {
-    const W = g.w, H = g.H, b = TERRAIN[k].b;
+  /** step: mesh points per data point (1 = every point). The textures always use every point. */
+  function build(k: string, g: Heights, step = 1) {
+    const W = g.w, H = g.H, b = TERRAIN[k].b, n = W * H;
     const km = (b[2] - b[0]) * 111.32 * Math.cos(((b[1] + b[3]) / 2) * Math.PI / 180), s = 12 / km;
-    const ex = k === 'north' ? 3 : 1, ys = (s * ex) / 1000, n = W * H, dz = 12 * (((b[3] - b[1]) * 111.2) / km);
+    const ys = s / 1000, dz = 12 * (((b[3] - b[1]) * 111.2) / km);
     let mn = 1e9, hi = 0;
-    for (const v of g.h) { mn = Math.min(mn, v); hi = Math.max(hi, v); }
-    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), ao = new Float32Array(n);
+    for (const v of g.h) { if (v < mn) mn = v; if (v > hi) hi = v; }
     const sx = 12 / (W - 1), sz = dz / (H - 1), at = (i: number, j: number) => g.h[clamp(i, 0, H - 1) * W + clamp(j, 0, W - 1)];
-    const bl = new Float32Array(n);
+
+    // Slope, openness and curvature for every data point.
+    const sum = new Float64Array((W + 1) * (H + 1));
+    for (let i = 0; i < H; i++) for (let j = 0, r = 0; j < W; j++) { r += g.h[i * W + j] - mn; sum[(i + 1) * (W + 1) + j + 1] = sum[i * (W + 1) + j + 1] + r; }
+    const mean = (i: number, j: number, r: number) => {
+      const a = Math.max(0, i - r), c = Math.min(H, i + r + 1), d = Math.max(0, j - r), e = Math.min(W, j + r + 1);
+      return (sum[c * (W + 1) + e] - sum[a * (W + 1) + e] - sum[c * (W + 1) + d] + sum[a * (W + 1) + d]) / ((c - a) * (e - d));
+    };
+    const cell = (km * 1000) / (W - 1), rad = [130, 420, 1300].map((m) => Math.max(2, Math.round(m / cell)));
+    const px = new Uint8Array(n * 4);
     for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) {
-      let t = 0;
-      for (const [a, c] of [[8, 0], [-8, 0], [0, 8], [0, -8], [5, 5], [-5, 5], [5, -5], [-5, -5]]) t += at(i + a, j + c);
-      bl[i * W + j] = t / 8;
+      const q = i * W + j, h = g.h[q] - mn;
+      const nw = at(i - 1, j - 1), no = at(i - 1, j), ne = at(i - 1, j + 1), we = at(i, j - 1), ea = at(i, j + 1), sw = at(i + 1, j - 1), so = at(i + 1, j), se = at(i + 1, j + 1);
+      const nx = -(ne + 2 * ea + se - nw - 2 * we - sw) / (8 * cell), nz = -(sw + 2 * so + se - nw - 2 * no - ne) / (8 * cell), l = Math.hypot(nx, 1, nz);
+      let ao = 1, cv = 0;
+      for (let r = 0; r < 3; r++) {
+        const t = (h - mean(i, j, rad[r])) / (rad[r] * cell);
+        if (!r) cv = t;
+        ao *= clamp(1 + t * (r ? 1.5 : 1.1), 0.62, 1.12);
+      }
+      px[q * 4] = ((nx / l) * 0.5 + 0.5) * 255; px[q * 4 + 1] = ((nz / l) * 0.5 + 0.5) * 255;
+      px[q * 4 + 2] = clamp(ao / 1.3, 0, 1) * 255; px[q * 4 + 3] = clamp(cv * 2.4 * 0.5 + 0.5, 0, 1) * 255;
     }
-    for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) {
-      const q = i * W + j, x = -6 + j * sx, z = -dz / 2 + i * sz;
-      pos.set([x, (g.h[q] - mn) * ys, z], q * 3);
-      const nx = (-(at(i, j + 1) - at(i, j - 1)) * ys) / (2 * sx), nz = (-(at(i + 1, j) - at(i - 1, j)) * ys) / (2 * sz), l = Math.hypot(nx, 1, nz);
-      nor.set([nx / l, 1 / l, nz / l], q * 3);
-      ao[q] = clamp(1 + ((g.h[q] - bl[q]) * ys) / (sx * 14), 0.45, 1.25);
+    const tex = (d: Uint8Array, w: number, h: number, f: T.PixelFormat) => {
+      const t = new T.DataTexture(d as any, w, h, f);
+      t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.unpackAlignment = 1;
+      t.anisotropy = Math.min(small ? 2 : 8, R.capabilities.getMaxAnisotropy()); t.needsUpdate = true;
+      return t;
+    };
+    const surf = tex(px, W, H, T.RGBAFormat), ss = W > 400 ? 2 : 1, SW = Math.ceil(W / ss), SH = Math.ceil(H / ss);
+    const shd = tex(new Uint8Array(SW * SH).fill(255), SW, SH, T.RedFormat);
+
+    // Mesh
+    const row = (m: number) => { const o: number[] = []; for (let i = 0; i < m - 1; i += step) o.push(i); o.push(m - 1); return o; };
+    const I = row(H), J = row(W), mw = J.length, mh = I.length, pos = new Float32Array(mw * mh * 3);
+    for (let i = 0, o = 0; i < mh; i++) for (let j = 0; j < mw; j++) { pos[o++] = -6 + J[j] * sx; pos[o++] = (g.h[I[i] * W + J[j]] - mn) * ys; pos[o++] = -dz / 2 + I[i] * sz; }
+    const ix = new Uint32Array((mw - 1) * (mh - 1) * 6);
+    for (let i = 0, o = 0; i < mh - 1; i++) for (let j = 0; j < mw - 1; j++) {
+      const a = i * mw + j, c = a + mw;
+      // split each cell along the flatter diagonal so ridges stay sharp
+      if (Math.abs(pos[a * 3 + 1] - pos[c * 3 + 4]) < Math.abs(pos[a * 3 + 4] - pos[c * 3 + 1])) { ix[o++] = a; ix[o++] = c; ix[o++] = c + 1; ix[o++] = a; ix[o++] = c + 1; ix[o++] = a + 1; }
+      else { ix[o++] = a; ix[o++] = c; ix[o++] = a + 1; ix[o++] = a + 1; ix[o++] = c; ix[o++] = c + 1; }
     }
-    const ix = new Uint32Array((W - 1) * (H - 1) * 6);
-    let o = 0;
-    for (let i = 0; i < H - 1; i++) for (let j = 0; j < W - 1; j++) { const a = i * W + j; ix.set([a, a + W, a + 1, a + 1, a + W, a + W + 1], o); o += 6; }
     const ge = new T.BufferGeometry();
-    for (const [name, a, c] of [['position', pos, 3], ['normal', nor, 3], ['h', g.h, 1], ['ao', ao, 1], ['sh', new Float32Array(n).fill(1), 1]] as [string, Float32Array, number][])
-      ge.setAttribute(name, new T.BufferAttribute(a, c));
+    ge.setAttribute('position', new T.BufferAttribute(pos, 3));
     ge.setIndex(new T.BufferAttribute(ix, 1));
     const gr = new T.Group();
     gr.add(new T.Mesh(ge, terr));
-    // skirt around the block
-    const sp: number[] = [], base = -0.45, edge: number[] = [];
-    for (let j = 0; j < W; j++) edge.push((H - 1) * W + j);
-    for (let i = H - 1; i >= 0; i--) edge.push(i * W + W - 1);
-    for (let j = W - 1; j >= 0; j--) edge.push(j);
-    for (let i = 0; i < H; i++) edge.push(i * W);
-    for (let e = 0; e < edge.length - 1; e++) {
-      const a = edge[e] * 3, c = edge[e + 1] * 3, A = [pos[a], pos[a + 1], pos[a + 2]], C = [pos[c], pos[c + 1], pos[c + 2]];
-      sp.push(...A, A[0], base, A[2], ...C, ...C, A[0], base, A[2], C[0], base, C[2]);
-    }
-    const sg = new T.BufferGeometry();
-    sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3));
-    if (k !== 'north') gr.add(new T.Mesh(sg, side));
     const Y = (x: number, z: number) => {
       const j = clamp((x + 6) / sx, 0, W - 1.001), i = clamp((z + dz / 2) / sz, 0, H - 1.001), a = i | 0, c = j | 0, f = i - a, e = j - c;
       return (mix(mix(at(a, c), at(a, c + 1), e), mix(at(a + 1, c), at(a + 1, c + 1), e), f) - mn) * ys;
@@ -121,13 +179,20 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
       const x = -6 + ((lo - b[0]) / (b[2] - b[0])) * 12, z = -dz / 2 + ((b[3] - la) / (b[3] - b[1])) * dz;
       return new T.Vector3(x, Y(x, z), z);
     };
-    return { k, g, W, H, ys, sx, sz, dz, mn, hi, gr, ge, Y, ll };
+    return { k, g, W, H, ys, sx, sz, dz, mn, hi, gr, Y, ll, km, surf, shd, ss, SW, SH };
+  }
+
+  /** Point the terrain material at a model. */
+  function use(m: any) {
+    U.surf.value = m.surf; U.shd.value = m.shd; U.kpu.value = m.km / 12;
+    U.hs.value.set(1 / m.ys, m.mn);
+    U.uvT.value.set(6 + m.sx / 2, m.dz / 2 + m.sz / 2, 1 / (m.W * m.sx), 1 / (m.H * m.sz));
   }
 
   const isLow = (k: string) => LOW.includes(k) || (BY[k]?.e ?? 9e9) < 4300;
 
   function light(): [string, string] {
-    const td = mode === 'guide' ? settings.tod : 16.9, a = ((td - 6) / 12) * Math.PI, up = Math.max(0.07, Math.sin(a) * 0.95);
+    const td = mode === 'guide' ? settings.tod : 16.3, a = ((td - 6) / 12) * Math.PI, up = Math.max(0.07, Math.sin(a) * 0.95);
     U.sun.value.set(Math.cos(a), up, Math.max(0.15, Math.sin(a) * 0.6)).normalize();
     const w = clamp((up - 0.07) / 0.55, 0, 1), c = (x: string, y: string) => new T.Color(x).lerp(new T.Color(y), w);
     U.sunC.value.copy(c('#ff9a55', '#fff3df'));
@@ -139,15 +204,13 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
       top.lerp(g, 0.75); hor.lerp(g, 0.85);
       U.sunC.value.multiplyScalar(wx === 'haze' ? 0.75 : 0.4);
     }
-    const lin = (x: T.Color) => x.getHexString().match(/../g)!.map((q) => Math.pow(parseInt(q, 16) / 255, 1.9));
-    const f = lin(hor);
-    U.fogC.value.setRGB(f[0], f[1], f[2], T.LinearSRGBColorSpace);
+    U.fogC.value.setStyle('#' + hor.getHexString(), T.LinearSRGBColorSpace); // already a display colour: the shader mixes haze last
     U.fog.value = mode === 'home' ? 0.03 : wx === 'clear' ? 0.028 : wx === 'haze' ? 0.11 : 0.16;
     if (host) host.style.background = `linear-gradient(#${top.getHexString()},#${hor.getHexString()} 62%)`;
     const sea = mode === 'guide' ? settings.season : 'summer', k = cur?.k as string | undefined;
     U.aut.value = sea === 'autumn' ? 1 : sea === 'winter' ? 0.6 : 0;
-    U.snow.value = sea === 'winter' ? 2350 : k === 'north' ? 4700 : k && isLow(k) ? 4600 : 5050;
-    U.green.value = !k ? 1 : k === 'north' ? 0.45 : isLow(k) ? (BY[k]?.g === 'South and west' ? 0.35 : 1) : k.startsWith('nanga') ? 0.6 : 0.3;
+    U.snow.value = sea === 'winter' ? 2350 : k && isLow(k) ? 4600 : 5050;
+    U.green.value = !k ? 1 : isLow(k) ? (BY[k]?.g === 'South and west' ? 0.35 : 1) : k.startsWith('nanga') ? 0.6 : 0.3;
     if (snowP) snowP.visible = wx === 'snow';
     shade();
     dirty = true;
@@ -157,22 +220,21 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
   // Cast shadows on the CPU along the sun direction (cheap and stable on phones).
   function shade() {
     if (!cur) return;
-    const { g, W, H, ys, sx, ge } = cur, A = ge.attributes.sh, s = U.sun.value, hl = Math.hypot(s.x, s.z);
-    const dx = s.x / hl, dz = s.z / hl, tan = s.y / hl, mh = (cur.hi - cur.mn) * ys;
-    for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) {
-      const y = g.h[i * W + j] * ys;
+    const { g, W, H, ys, sx, shd, ss, SW, SH } = cur, out = shd.image.data as Uint8Array, s = U.sun.value, hl = Math.hypot(s.x, s.z);
+    const dx = s.x / hl, dz = s.z / hl, tan = s.y / hl, top = (cur.hi - cur.mn) * ys, h = g.h as Float32Array;
+    for (let p = 0; p < SH; p++) for (let r = 0; r < SW; r++) {
+      const i = Math.min(H - 1, p * ss), j = Math.min(W - 1, r * ss), y = (h[i * W + j] - cur.mn) * ys;
       let l = 1, st = 1.5, d = st;
-      for (let k = 0; k < 44; k++) {
-        const a = Math.round(i + dz * d), b = Math.round(j + dx * d);
-        if (a < 0 || b < 0 || a >= H || b >= W) break;
-        const D = d * sx, o = g.h[a * W + b] * ys - y - D * tan;
-        if (o > 0) { l = Math.min(l, 1 - clamp(o / (D * 0.05 + 0.004), 0, 1)); if (l <= 0) break; }
-        if (D * tan > mh) break;
-        st *= 1.07; d += st;
+      for (let k = 0; k < 64; k++) {
+        const a = (i + dz * d + 0.5) | 0, b = (j + dx * d + 0.5) | 0, D = d * sx;
+        if (a < 0 || b < 0 || a >= H || b >= W || y + D * tan > top) break;
+        const o = (h[a * W + b] - cur.mn) * ys - y - D * tan;
+        if (o > 0) { l = Math.min(l, 1 - Math.min(1, o / (D * 0.06 + 0.005))); if (l <= 0) break; }
+        st *= 1.06; d += st;
       }
-      A.array[i * W + j] = l;
+      out[p * SW + r] = l * 255;
     }
-    A.needsUpdate = true;
+    shd.needsUpdate = true;
   }
 
   function flake() {
@@ -259,14 +321,14 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     cam.fov = w < h ? 50 : 38;
     const wide = w > 900;
     if (mode === 'guide') cam.setViewOffset(w, h, wide ? -w * 0.15 : 0, wide ? h * 0.06 : h * 0.1, w, h);
-    else if (mode === 'home') cam.setViewOffset(w, h, wide ? -w * 0.16 : 0, wide ? -h * 0.2 : -h * 0.24, w, h);
+    else if (mode === 'home') cam.setViewOffset(w, h, wide ? -w * 0.16 : 0, wide ? -h * 0.2 : -h * 0.12, w, h);
     else cam.setViewOffset(w, h, wide ? -w * 0.08 : 0, -h * 0.06, w, h);
     cam.updateProjectionMatrix();
     dirty = true;
   }
   new ResizeObserver(size).observe(document.body);
 
-  let seen = true;
+  let seen = true, ready = false;
   const io = new IntersectionObserver((e) => { for (const x of e) if (x.target === host) seen = x.isIntersecting; });
 
   /** Mount a terrain model into a stage element. */
@@ -275,8 +337,10 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     l.className = 'load'; l.textContent = 'Loading terrain';
     el.append(l);
     const g = await img(k);
+    ready = false;
     mode = m; host = el; guide = opt.guide ?? null;
-    cur = build(k, g);
+    cur = build(k, g, small || m === 'home' ? 2 : 1);
+    use(cur);
     S.add(cur.gr);
     host.prepend(cv);
     l.remove();
@@ -291,26 +355,21 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
       ctl.enableZoom = false; ctl.enablePan = false; ctl.enableDamping = !calm.matches;
       ctl.maxPolarAngle = 1.42; ctl.minPolarAngle = 0.5;
       cv.style.touchAction = 'pan-y';
-      const p = cur.ll(opt.focus.la, opt.focus.lo), reg = k === 'north', d = reg ? 3.2 : k === 'miranjani' ? 9 : k === 'nanga' ? 12 : 7.6;
-      ctl.target.set(p.x, p.y * (reg ? 0.9 : 0.62), p.z);
+      const p = cur.ll(opt.focus.la, opt.focus.lo), d = k === 'miranjani' ? 9 : k === 'nanga' ? 12 : 7.6;
+      ctl.target.set(p.x, p.y * 0.62, p.z);
       if (k === 'nanga') {
         // frame the summit with Fairy Meadows in front
         const f = cur.ll(35.38685, 74.58416), v = f.clone().sub(p).setY(0).normalize();
         ctl.target.set(mix(p.x, f.x, 0.45), mix(p.y, f.y, 0.6), mix(p.z, f.z, 0.45));
         cam.position.set(ctl.target.x + v.x * d * 0.8, ctl.target.y + d * 0.34, ctl.target.z + v.z * d * 0.8);
-      } else cam.position.set(ctl.target.x - d * 0.42, ctl.target.y + d * (reg ? 0.36 : 0.17), ctl.target.z + d * 0.88);
+      } else cam.position.set(ctl.target.x - d * 0.42, ctl.target.y + d * 0.17, ctl.target.z + d * 0.88);
       ctl.minDistance = d * 0.45; ctl.maxDistance = d * 1.5;
       ctl.update();
       ctl.addEventListener('change', () => (dirty = true));
-      if (reg) {
-        const pin = new T.Mesh(new T.ConeGeometry(0.05, 0.22, 12), new T.MeshBasicMaterial({ color: '#ff7a1a' }));
-        pin.rotation.x = Math.PI;
-        pin.position.copy(p).y += 0.14;
-        cur.gr.add(pin);
-      }
     } else cv.style.touchAction = 'auto';
     light();
     size();
+    ready = true;
   }
 
   function spin(c: string) {
@@ -327,7 +386,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
   R.setAnimationLoop((t) => {
     const dt = Math.min(0.05, (t - last) / 1000);
     last = t;
-    if (!cur || !seen || !host || !host.clientWidth) return;
+    if (!cur || !ready || !seen || !host || !host.clientWidth) return;
     if (mode === 'home') {
       const a = calm.matches ? -0.35 : -0.35 + Math.sin(t * 0.00007) * 0.22, w = host.clientWidth > 900, d = w ? 6.6 : 8.5;
       cam.position.set(look.x + Math.sin(a) * d, look.y + (w ? 1.15 : 1.7), look.z + Math.cos(a) * d);
@@ -360,9 +419,10 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
 
   /** Render a still of a peak's model into a card canvas, then restore the live scene. */
   async function thumb(c: HTMLCanvasElement) {
-    const k = c.dataset.k!, g = await img(k);
+    const k = c.dataset.k!, g = await img(`card/${k}`);
     const pc = cur, pm = mode, ph = host, pp = cam.position.clone(), pq = cam.quaternion.clone(), pf = cam.fov;
     const t = build(k, g);
+    use(t);
     if (pc) pc.gr.visible = false;
     S.add(t.gr);
     cur = t; mode = 'peak'; host = null;
@@ -371,9 +431,9 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     const H = (c.height = Math.round(c.clientHeight * Math.min(devicePixelRatio, 2)));
     R.setSize(W, H, false);
     cam.aspect = W / H; cam.fov = W < H ? 46 : 34; cam.clearViewOffset(); cam.updateProjectionMatrix();
-    const p = t.ll(BY[k].la, BY[k].lo), d = W < H ? 6.4 : 5.2;
-    cam.position.set(p.x - d * 0.42, p.y * 0.5 + d * 0.2, p.z + d * 0.88);
-    cam.lookAt(p.x, p.y * 0.42, p.z);
+    const p = t.ll(BY[k].la, BY[k].lo), d = (W < H ? 6.6 : 5.4) + Math.max(0, p.y - 2.4) * 1.3, z = p.z > 1.6 ? -1 : 1; // look in from the side with more terrain
+    cam.position.set(p.x - d * 0.42, p.y * 0.55 + d * 0.2, p.z + d * 0.88 * z);
+    cam.lookAt(p.x, p.y * 0.52, p.z);
     cam.updateMatrixWorld();
     R.render(S, cam);
     const x = c.getContext('2d')!, gr = x.createLinearGradient(0, 0, 0, H);
@@ -382,11 +442,12 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     x.drawImage(R.domElement, 0, 0, W, H);
     S.remove(t.gr);
     t.gr.traverse((o: any) => o.geometry?.dispose());
+    t.surf.dispose(); t.shd.dispose();
     cur = pc; mode = pm; host = ph;
     if (pc) pc.gr.visible = true;
     cam.position.copy(pp); cam.quaternion.copy(pq); cam.fov = pf;
     size();
-    if (pc) light();
+    if (pc) { use(pc); light(); }
     dirty = true;
   }
 

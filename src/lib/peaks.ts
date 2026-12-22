@@ -16,10 +16,10 @@ export interface Peak {
 export interface TerrainMeta {
   b: [number, number, number, number]; // lon/lat box: west, south, east, north
   km?: number;
-  summit?: [number, number]; // row, column of the summit in the PNG
+  summit?: [number, number]; // row, column of the summit in the model
   raw?: number; // highest terrain value near the summit, m
   pub?: number; // published height, m
-  n?: number; // PNG size, px
+  n?: number; // grid points per side
   ok?: boolean; // false when the terrain does not confirm the published height
   route?: [number, number, number, number][]; // row, column, height m, km from start
   w?: number;
