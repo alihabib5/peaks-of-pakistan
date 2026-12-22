@@ -1,0 +1,72 @@
+---
+// Side-by-side review of the Urdu typeface test. Not linked from the site and not indexed.
+import Base from '../../layouts/Base.astro';
+import Urdu from '../../components/Urdu.astro';
+import UR from '../../data/urdu-text.json';
+import { PEAKS } from '../../lib/peaks';
+import { URDU_FONT_FITS, URDU_FONT_MODE } from '../../data/ab';
+
+const named = PEAKS.filter((p) => p.u);
+const places = [
+  { key: 'hero', title: 'Home hero', note: 'Display size over the 3D sky, with a hard shadow.' },
+  { key: 'section', title: 'Section headings', note: 'Above the English heading on cream and on pine.' },
+  { key: 'peak', title: 'Peak names on peak pages', note: 'Under the peak name, over the 3D view.' },
+  { key: 'guide', title: 'Makra guide card', note: 'Under the guide title on the cream card.' },
+] as const;
+const on = (k: string) => URDU_FONT_FITS.has(k as any);
+---
+<Base title="Urdu typeface A/B review | Peaks of Pakistan" description="Internal review page for the Urdu typeface test." noindex>
+  <div class="wrap page abx">
+    <h1>Urdu typeface test</h1>
+    <p class="lead">A is Noto Nastaliq Urdu. B is Jameel Noori Nastaleeq Kasheeda, used only at places marked “in test”. Production setting: {URDU_FONT_MODE === 'test' ? 'visitors split 50/50' : `everyone sees ${URDU_FONT_MODE.toUpperCase()}`}.</p>
+    <p class="fine">See the whole site as one variant: <a href="/?ur=a">variant A</a>, <a href="/?ur=b">variant B</a>. The choice is remembered on this device.</p>
+
+    {places.map((pl) => (
+      <section class="abs">
+        <h2>{pl.title}</h2>
+        <p class="fine">{pl.note} {on(pl.key) ? 'In test.' : 'Not in test: both variants show A here.'}</p>
+        <div class="pair">
+          {['a', 'b'].map((v) => (
+            <figure class={`force-${v} ctx-${pl.key}`}>
+              <figcaption>{v === 'a' ? 'A: Noto Nastaliq' : 'B: Jameel Noori Kasheeda'}</figcaption>
+              {pl.key === 'hero' && <Urdu class="ur-big" text={UR.hero} place="hero" force />}
+              {pl.key === 'section' && <>
+                <div class="on-cream"><Urdu class="ur-k" text={UR.featured} place="section" force /><b class="en">Featured peaks</b></div>
+                <div class="on-pine"><Urdu class="ur-k" text={UR.find} place="section" force /><b class="en">Find your mountain</b></div>
+              </>}
+              {pl.key === 'peak' && <div class="names">{named.filter((p) => p.id !== 'makra').map((p) => <div class="nm"><Urdu text={p.u!} place="peak" force /><small>{p.n}</small></div>)}</div>}
+              {pl.key === 'guide' && <div class="card"><b class="en">Makra Peak</b><Urdu text="مکڑا چوٹی" place="guide" force /></div>}
+            </figure>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .abx h1 { color: var(--deep); font-size: clamp(44px, 6vw, 80px) }
+  .abs { margin-top: 48px }
+  .abs h2 { color: var(--deep); font-size: clamp(28px, 3vw, 40px) }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 14px }
+  figure { margin: 0; border-radius: 14px; padding: 18px 22px 22px; overflow: clip }
+  figcaption { font-weight: 700; font-size: 14px; margin-bottom: 8px }
+  .ctx-hero { background: linear-gradient(var(--night), var(--sky)); color: var(--paper) }
+  .ctx-hero .ur-big { margin: 0 }
+  .ctx-section { background: var(--cream-2) }
+  .on-cream { color: var(--rust) }
+  .on-pine { background: var(--deep); color: var(--apricot); margin: 14px -22px -22px; padding: 14px 22px 18px }
+  .on-pine .en { color: var(--paper) }
+  .en { display: block; font: 400 clamp(30px, 3vw, 44px)/1 var(--display); text-transform: uppercase }
+  .on-cream .en { color: var(--deep) }
+  .ctx-peak { background: var(--night); color: var(--paper) }
+  .ctx-peak .ur { color: var(--apricot); font-size: 28px; line-height: 2; font-weight: 700; text-shadow: 2px 2px 0 var(--night) }
+  .ctx-peak .ur .ur-j { filter: drop-shadow(2px 2px 0 var(--night)) }
+  .names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px }
+  .nm small { display: block; color: var(--on-deep); margin-top: -6px }
+  .ctx-guide { background: var(--deep) }
+  .card { background: var(--cream); border-radius: 12px; padding: 18px 20px }
+  .card .en { color: var(--ink) }
+  .card .ur { font-size: 26px; color: var(--rust); font-weight: 700 }
+  @media (max-width: 700px) { .pair { grid-template-columns: minmax(0, 1fr) } }
+</style>

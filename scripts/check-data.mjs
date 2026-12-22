@@ -1,0 +1,28 @@
+// Checks the peak list and terrain index before a build: run `npm run check`.
+import { readFileSync, existsSync } from 'node:fs';
+
+const peaks = JSON.parse(readFileSync('src/data/peaks.json', 'utf8'));
+const terrain = JSON.parse(readFileSync('src/data/terrain.json', 'utf8'));
+const errors = [];
+const ids = new Set();
+
+for (const p of peaks) {
+  if (ids.has(p.id)) errors.push(`duplicate id ${p.id}`);
+  ids.add(p.id);
+  if (!/^[a-z0-9-]+$/.test(p.id)) errors.push(`${p.id}: id must be lower case letters, digits and hyphens`);
+  for (const f of ['n', 'e', 'la', 'lo', 'g']) if (p[f] == null || p[f] === '') errors.push(`${p.id}: missing ${f}`);
+  if (!(p.la > 23 && p.la < 38 && p.lo > 60 && p.lo < 78)) errors.push(`${p.id}: position outside Pakistan's box`);
+  if (!terrain[p.id]) errors.push(`${p.id}: no terrain model in terrain.json`);
+  else if (!existsSync(`public/terrain/${p.id}.png`)) errors.push(`${p.id}: public/terrain/${p.id}.png is missing`);
+}
+for (const k of ['nanga-home', 'makra']) if (!existsSync(`public/terrain/${k}.png`)) errors.push(`public/terrain/${k}.png is missing`);
+if (!terrain.makra?.route?.length) errors.push('makra: route is missing');
+
+const unconfirmed = peaks.filter((p) => terrain[p.id]?.ok === false).map((p) => p.n);
+console.log(`${peaks.length} peaks, ${Object.keys(terrain).length} terrain entries`);
+console.log(`${unconfirmed.length} with unconfirmed height: ${unconfirmed.join(', ')}`);
+if (errors.length) {
+  console.error(`\n${errors.length} problem(s):\n- ${errors.join('\n- ')}`);
+  process.exit(1);
+}
+console.log('Data OK');

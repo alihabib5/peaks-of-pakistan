@@ -1,0 +1,155 @@
+// Route guide: scroll drives the walker along the trail; profile chart, play, stop buttons and scene settings.
+import { TERRAIN, BY } from '../lib/peaks';
+import type { Settings, Engine } from './engine';
+
+const $ = <E extends Element = HTMLElement>(s: string) => document.querySelector(s) as unknown as E;
+const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const PLAY = '<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 3.5v13l11-6.5z"/></svg>';
+const PAUSE = '<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 4h3.6v12H5zm6.4 0H15v12h-3.6z"/></svg>';
+
+interface GuideData {
+  route: [number, number, number, number][];
+  km: number;
+  summit: number;
+  stops: { k: number; n: string; e: number; c: [number, number, number] }[];
+  overview: [number, number, number];
+}
+
+export async function initGuide() {
+  const D: GuideData = JSON.parse($('#guide-data').textContent!);
+  const RT = D.route, KM = D.km, ST = D.stops, LAST = ST.length;
+  const near = (k: number) => RT.reduce((a, r) => (Math.abs(r[3] - k) < Math.abs(a[3] - k) ? r : a));
+  const prog = { k: 0, s: 0 };
+  let G: Engine | null = null;
+
+  /* elevation profile */
+  const ps = $<SVGSVGElement>('#psvg');
+  let PX: ((k: number) => number) | null = null, PY: (e: number) => number;
+  function drawProf() {
+    const w = ps.clientWidth || 600, h = ps.clientHeight || 90, lo = 2300, hi = 3950;
+    PX = (k) => 8 + (k / KM) * (w - 16);
+    PY = (e) => h - 14 - ((e - lo) / (hi - lo)) * (h - 26);
+    const pts = RT.map((r) => `${PX!(r[3]).toFixed(1)},${PY(r[2]).toFixed(1)}`).join(' ');
+    ps.innerHTML = `<defs><clipPath id="pc"><rect id="pr" x="0" y="-20" width="${w}" height="${h + 40}" transform-origin="0 0"/></clipPath></defs>`
+      + `<polygon points="${PX(0)},${h - 14} ${pts} ${PX(KM)},${h - 14}" fill="#24343a"/>`
+      + `<polyline points="${pts}" fill="none" stroke="#d5e9e6" stroke-width="2"/>`
+      + `<polyline points="${pts}" fill="none" stroke="#ffa552" stroke-width="4" clip-path="url(#pc)"/>`
+      + ST.map((s, i) => `<g class="stopbtn" tabindex="0" role="button" aria-label="${s.n}, ${fmt(s.e)} metres" data-i="${i + 1}"><rect x="${PX!(s.k) - 22}" y="-6" width="44" height="${h + 6}" fill="transparent"/><circle cx="${PX!(s.k)}" cy="${PY(s.e)}" r="6" fill="#fff" stroke="#053c44" stroke-width="2"/></g>`).join('')
+      + `<circle id="pm" r="8" fill="#ffa552" stroke="#fff" stroke-width="2"/>`;
+    markProf(prog.k);
+  }
+  function markProf(k: number) {
+    if (!PX) return;
+    const r = near(k);
+    $('#pr').setAttribute('transform', `scale(${PX(k) / (ps.clientWidth || 600)} 1)`);
+    $('#pm').setAttribute('transform', `translate(${PX(k)} ${PY(r[2])})`);
+    const top = k >= KM - 0.02, e = top ? D.summit : r[2], n = Math.round(prog.s);
+    $('#pk').textContent = `${k.toFixed(1)} km`;
+    $('#ph').textContent = `${fmt(e)} m`;
+    $('#hg').textContent = `+${fmt(Math.max(0, e - RT[0][2]))} m`;
+    $('#hp').textContent = `${Math.round((k / KM) * 100)}%`;
+    $('#hs').textContent = n < 1 ? 'Start' : `${n} of ${LAST}`;
+    $<HTMLButtonElement>('#bprev').disabled = n < 1;
+    $<HTMLButtonElement>('#bnext').disabled = n > LAST - 1;
+  }
+
+  /* scroll position -> progress along the route */
+  const steps = [...document.querySelectorAll<HTMLElement>('.step')];
+  function readScroll() {
+    const mid = innerHeight / 2;
+    let s = 0;
+    steps.forEach((el, i) => {
+      const r = el.getBoundingClientRect(), c = r.top + r.height / 2;
+      if (c <= mid) {
+        const n = steps[i + 1]?.getBoundingClientRect();
+        s = i + (n ? clamp((mid - c) / (n.top + n.height / 2 - c), 0, 1) : 0);
+      }
+    });
+    const i = Math.floor(s), f = s - i, e = f * f * (3 - 2 * f), ks = [0, ...ST.map((x) => x.k)];
+    prog.s = i + e;
+    prog.k = mix(ks[i], ks[Math.min(i + 1, LAST)], e);
+    markProf(prog.k);
+  }
+
+  /* stepping and autoplay */
+  let lastGo = { i: 0, t: -9e9 };
+  const at = () => (performance.now() - lastGo.t < 1200 ? lastGo.i : Math.round(prog.s));
+  const goStep = (i: number) => {
+    stop();
+    lastGo = { i, t: performance.now() };
+    $('#s' + i).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
+  };
+  ps.addEventListener('click', (e) => { const g = (e.target as Element).closest('[data-i]') as HTMLElement | null; if (g) goStep(+g.dataset.i!); });
+  ps.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goStep(+(e.target as HTMLElement).dataset.i!); }
+  });
+  let playing = 0;
+  const play = $('#play'), bplay = $('#bplay');
+  function stop() {
+    if (!playing) return;
+    cancelAnimationFrame(playing);
+    playing = 0;
+    play.textContent = 'Play the route';
+    bplay.innerHTML = PLAY;
+    bplay.setAttribute('aria-label', 'Play the route');
+  }
+  $('#bprev').onclick = () => goStep(Math.max(0, at() - 1));
+  $('#bnext').onclick = () => goStep(Math.min(LAST, at() + 1));
+  bplay.onclick = play.onclick = () => {
+    if (playing) return stop();
+    play.textContent = 'Pause';
+    bplay.innerHTML = PAUSE;
+    bplay.setAttribute('aria-label', 'Pause');
+    let y = scrollY, l = performance.now();
+    const end = $('#s' + LAST).getBoundingClientRect().top + scrollY - innerHeight / 2 + $('#s' + LAST).offsetHeight / 2;
+    const f = (n: number) => {
+      y += (n - l) * 0.2;
+      l = n;
+      scrollTo(0, y);
+      playing = y < end ? requestAnimationFrame(f) : (stop(), 0);
+    };
+    playing = requestAnimationFrame(f);
+  };
+  for (const ev of ['wheel', 'touchstart', 'keydown'])
+    addEventListener(ev, (x) => { if (!(x.target as Element).closest?.('#play,#bplay')) stop(); }, { passive: true });
+
+  addEventListener('scroll', () => { readScroll(); G?.poke(); }, { passive: true });
+  new ResizeObserver(() => ps.clientWidth && drawProf()).observe(ps);
+  drawProf();
+  readScroll();
+
+  /* scene settings */
+  const settings: Settings = { season: 'summer', weather: 'clear', tod: 8 };
+  document.querySelectorAll<HTMLElement>('.pick').forEach((p) => (p.onclick = (e) => {
+    const v = (e.target as HTMLElement).dataset.v;
+    if (!v) return;
+    (settings as any)[p.dataset.k!] = v;
+    p.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    G?.light();
+  }));
+  let tq = 0;
+  $<HTMLInputElement>('#tod').oninput = (e) => {
+    settings.tod = +(e.target as HTMLInputElement).value;
+    $('#tlab').textContent = `${Math.floor(settings.tod)}:${String((settings.tod % 1) * 60).padStart(2, '0')}`;
+    cancelAnimationFrame(tq);
+    tq = requestAnimationFrame(() => G?.light());
+  };
+
+  /* 3D */
+  const stage = $('#gstage');
+  try {
+    const { createEngine, canWebGL, noWebGL } = await import('./engine');
+    if (!canWebGL()) { noWebGL(stage); return; }
+    G = createEngine(TERRAIN, BY, settings);
+    await G.show('guide', 'makra', stage, {
+      guide: { route: RT, km: KM, cams: [D.overview, ...ST.map((s) => s.c)], stops: ST, prog },
+      tags: ST.map((s, i) => ({ label: s.n, html: `<b>${s.n}<span>${fmt(s.e)} m</span></b>`, km: s.k, i, onClick: () => goStep(i + 1) })),
+    });
+  } catch (e) {
+    console.error(e);
+    stage.insertAdjacentHTML('beforeend', '<div class="load">3D is not available on this device. The written guide still works.</div>');
+  }
+}

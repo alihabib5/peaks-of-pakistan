@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Directory from '../../components/Directory.astro';
+import { PEAKS } from '../../lib/peaks';
+---
+<Base
+  title="All peaks of Pakistan: map, heights and 3D models | Peaks of Pakistan"
+  description={`Search ${PEAKS.length} peaks of Pakistan by name, range and height, from K2 and Nanga Parbat to the Salt Range. Every peak opens in 3D.`}
+  nav="peaks"
+>
+  <div class="dirpage"><Directory heading="h1" /></div>
+</Base>

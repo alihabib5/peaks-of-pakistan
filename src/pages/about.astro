@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { PEAKS, TERRAIN } from '../lib/peaks';
+import Urdu from '../components/Urdu.astro';
+import UR from '../data/urdu-text.json';
+const unconfirmed = PEAKS.filter((p) => TERRAIN[p.id]?.ok === false).length;
+---
+<Base title="About and credits | Peaks of Pakistan" description="How the 3D terrain models and route guides on Peaks of Pakistan are made, where the data comes from, and how to use them safely." nav="about">
+  <div class="wrap page"><article class="prose">
+    <Urdu class="ur-k" text={UR.about} place="section" />
+    <h1>About</h1>
+    <p class="lead">Peaks of Pakistan shows the country’s mountains as true-scale 3D terrain, so you can see a route before you walk it.</p>
+
+    <h2>How the 3D is made</h2>
+    <p>Every model is built from open elevation data on a 30 m grid. Sharp summits come out a little low at that resolution, so where the terrain agrees with the published height we raise the summit point to that height and blend the slope around it.</p>
+    <p>For {unconfirmed} of the {PEAKS.length} peaks the terrain does not confirm the listed height or position. Their pages say so, and their models show the terrain as measured.</p>
+
+    <h2>Using this site safely</h2>
+    <ul>
+      <li>The 3D views are illustrations. Never navigate with them.</li>
+      <li>Mountain weather changes fast. Check the forecast and turn back when it closes in.</li>
+      <li>Permits, fees and access rules change. Check with the local authority before you go.</li>
+      <li>Hire a local guide for any route you do not know.</li>
+    </ul>
+
+    <h2>Who made it</h2>
+    <p>Developed by The Kashkol Company. Follow them on <a href="https://www.linkedin.com/company/145583800/">LinkedIn</a> and <a href="https://www.instagram.com/thekashkolcompany/">Instagram</a>.</p>
+
+    <h2>Credits</h2>
+    <ul>
+      <li>Elevation: Mapzen terrain tiles, with SRTM and GMTED2010 data courtesy of the U.S. Geological Survey.</li>
+      <li>Trails: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available under the Open Database Licence.</li>
+      <li>Peak names, heights and positions: <a href="https://www.wikidata.org/">Wikidata</a> and <a href="https://en.wikipedia.org/">Wikipedia</a>.</li>
+      <li>3D rendering: <a href="https://threejs.org/">three.js</a>, MIT licence.</li>
+    </ul>
+
+    <h2>Borders</h2>
+    <p>The maps on this site show relief only and do not mark any border.</p>
+  </article></div>
+</Base>

@@ -1,0 +1,54 @@
+---
+import { PEAKS, TERRAIN, GUIDES, peakUrl, fmt } from '../lib/peaks';
+import Urdu from './Urdu.astro';
+import UR from '../data/urdu-text.json';
+
+interface Props { heading?: 'h1' | 'h2' }
+const { heading = 'h2' } = Astro.props;
+const H = heading;
+
+const B = TERRAIN.pk.b, CW = 2000, CH = CW / ((17.3 * Math.cos((30.4 * Math.PI) / 180)) / 13.6);
+const mx = (lo: number) => (((lo - B[0]) / (B[2] - B[0])) * CW).toFixed(1);
+const my = (la: number) => (((B[3] - la) / (B[3] - B[1])) * CH).toFixed(1);
+const norm = (s = '') => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9\u0600-\u06ff]/g, '');
+const ok = (id: string) => TERRAIN[id]?.ok !== false;
+---
+<div id="dir" data-cw={CW} data-ch={CH.toFixed(1)}><div class="wrap">
+  <Urdu class="ur-k" text={UR.find} place="section" /><H>Find your mountain</H>
+  <div class="tools">
+    <label>Peak name<input type="search" id="q" placeholder="Try Rakaposhi" autocomplete="off"></label>
+    <label>Range<select id="rg"><option value="">All ranges</option><option>Karakoram</option><option>Himalaya</option><option>Hindu Kush</option><option>South and west</option></select></label>
+    <label>Height<select id="ht"><option value="0-9999">Any height</option><option value="8000-9999">8,000 m and above</option><option value="7000-7999">7,000 to 7,999 m</option><option value="5000-6999">5,000 to 6,999 m</option><option value="3000-4999">3,000 to 4,999 m</option><option value="0-2999">Below 3,000 m</option></select></label>
+  </div>
+  <div class="split">
+    <div class="map" id="map">
+      <svg preserveAspectRatio="xMidYMid slice" role="img" aria-label="Relief map with a dot for each peak in the list" viewBox={`0 0 ${CW} ${CH.toFixed(1)}`}>
+        <image href="/relief.webp" width={CW} height={CH.toFixed(1)} />
+        {[...PEAKS].reverse().map((p) => (
+          <circle class={`dot${GUIDES.has(p.id) ? ' has' : ''}`} data-id={p.id} cx={mx(p.lo)} cy={my(p.la)} r="20" />
+        ))}
+      </svg>
+      <div class="tip"></div>
+      <div class="seg"><button type="button" aria-pressed="true" data-z="all">Whole country</button><button type="button" aria-pressed="false" data-z="north">Northern ranges</button></div>
+    </div>
+    <div>
+      <p class="fine" id="count" aria-live="polite" style="margin-bottom:10px">{PEAKS.length} of {PEAKS.length} peaks</p>
+      <ul class="list" id="list" tabindex="0" aria-label="Peaks">
+        {PEAKS.map((p) => (
+          <li data-id={p.id} data-g={p.g} data-e={p.e} data-n={`${norm(p.n)} ${norm(p.u)} ${norm(p.a)}`}>
+            <a href={peakUrl(p)} data-id={p.id} data-name={p.n} data-track="directory_peak">
+              <b>{p.n}</b><em>{fmt(p.e)} m</em><small>{p.s || p.g}</small>
+              <small class="g">{GUIDES.has(p.id) ? 'Full guide' : ok(p.id) ? '3D model' : '3D, height unconfirmed'}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <p class="fine" style="margin-top:16px">Peak list from Wikidata and Wikipedia. Every peak opens in 3D; orange dots have a full route guide.</p>
+</div></div>
+
+<script>
+  import { initDirectory } from '../scripts/directory';
+  initDirectory();
+</script>

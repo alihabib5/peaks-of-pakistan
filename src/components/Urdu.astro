@@ -1,0 +1,18 @@
+---
+// Urdu text with both test variants: the real text (variant A, Noto Nastaliq) and,
+// where the Jameel Noori Kasheeda letterforms fit this place, an SVG drawing of it (variant B).
+// Which one shows is decided by <html data-ur="a|b">, set before first paint in Base.astro.
+import svgs from '../data/urdu-svg.json';
+import { URDU_FONT_FITS, URDU_SVG_SCALE, type UrduPlace } from '../data/ab';
+
+interface Props { text: string; place: UrduPlace; class?: string; style?: string; force?: boolean }
+const { text, place, class: cls = '', style, force } = Astro.props;
+const s = (svgs as Record<string, { w: number; h: number; em: number; d: string }>)[text];
+const fits = (force || URDU_FONT_FITS.has(place)) && !!s;
+---
+<div class:list={['ur', cls]} lang="ur" dir="rtl" style={style} data-place={place} data-fit={fits ? '' : undefined}>
+  <span class="ur-t">{text}</span>
+  {fits && (
+    <svg class="ur-j" viewBox={`0 0 ${s.w} ${s.h}`} style={`height:${((s.h / s.em) * URDU_SVG_SCALE[place]).toFixed(3)}em`} aria-hidden="true" focusable="false"><path d={s.d} /></svg>
+  )}
+</div>

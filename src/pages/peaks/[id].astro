@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro';
+import { PEAKS, TERRAIN, GUIDES, peakUrl, fmt, nearest, coords, type Peak } from '../../lib/peaks';
+import { PLANNED_IDS, NOTES, TRIP } from '../../data/guides';
+import Urdu from '../../components/Urdu.astro';
+
+export function getStaticPaths() {
+  return PEAKS.filter((p) => !GUIDES.has(p.id)).map((p) => ({ params: { id: p.id }, props: { peak: p } }));
+}
+
+const { peak } = Astro.props as { peak: Peak };
+const t = TERRAIN[peak.id];
+const planned = PLANNED_IDS.has(peak.id);
+const range = peak.s || peak.g;
+const near = nearest(peak);
+const mismatch = t?.ok === false;
+const text = planned
+  ? NOTES[peak.id] ?? 'This is one of the planned route guides, with a trail to scroll through like Makra Peak.'
+  : 'Directory pages show the mountain and its checked facts. They give no route or climbing advice until a route has been researched.';
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Mountain',
+      name: peak.n,
+      ...(peak.u ? { alternateName: peak.u } : {}),
+      description: `${peak.n} is a ${fmt(peak.e)} m peak in the ${range}, ${peak.g === 'South and west' ? 'western' : 'northern'} Pakistan.`,
+      geo: { '@type': 'GeoCoordinates', latitude: peak.la, longitude: peak.lo, elevation: `${peak.e} m` },
+      containedInPlace: { '@type': 'Country', name: 'Pakistan' },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'All peaks', item: Astro.site ? new URL('/peaks/', Astro.site).href : '/peaks/' },
+        { '@type': 'ListItem', position: 2, name: peak.n },
+      ],
+    },
+  ],
+};
+---
+<Base
+  title={`${peak.n} in 3D, ${fmt(peak.e)} m | Peaks of Pakistan`}
+  description={`Turn a true-scale 3D terrain model of ${peak.n} (${fmt(peak.e)} m) in the ${range}, Pakistan. Height, range, coordinates and the nearest peaks.`}
+  jsonld={jsonld}
+  nav="peaks"
+>
+  <div class="stage" id="pstage" data-id={peak.id} data-la={peak.la} data-lo={peak.lo}>
+    <nav class="crumbs" aria-label="Breadcrumb"><div class="wrap"><a href="/peaks/">All peaks</a><span aria-hidden="true">/</span><span>{peak.g}</span></div></nav>
+    <div class="hd"><div class="wrap"><h1>{peak.n}</h1>{peak.u && <Urdu text={peak.u} place="peak" style="text-align:left" />}</div></div>
+    <span class="hint">Drag to turn the mountain</span>
+    <div class="zoom">
+      <button type="button" aria-label="Turn left" data-c="l"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg></button>
+      <button type="button" aria-label="Turn right" data-c="r"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button>
+      <button type="button" aria-label="Zoom out" data-c="o"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+      <button type="button" aria-label="Zoom in" data-c="i"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg></button>
+    </div>
+  </div>
+  <div class="facts"><div class="wrap"><dl>
+    <div><dt>Height</dt><dd>{fmt(peak.e)} m</dd></div>
+    <div><dt>Range</dt><dd>{range}</dd></div>
+    <div><dt>Region</dt><dd>{peak.g}</dd></div>
+    <div><dt>Coordinates</dt><dd>{coords(peak)}</dd></div>
+  </dl></div></div>
+  <div class="wrap body">
+    <div>
+      <h2>{planned ? 'Route guide planned' : 'About this page'}</h2>
+      <p>{text}</p>
+      {planned && TRIP[peak.id] && <p style="margin-top:12px"><b>{TRIP[peak.id][0]}:</b> {TRIP[peak.id][1]}.</p>}
+      {mismatch && <p style="margin-top:12px">The terrain data reads {fmt(t.raw!)} m at the highest point near the listed position, against {fmt(peak.e)} m listed, so this peak’s position or height is not yet confirmed. The model shows the terrain as measured.</p>}
+      <div class="row" style="margin-top:22px"><a class="btn" href="/guides/makra/" data-track="peak_to_guide">See a finished guide</a></div>
+    </div>
+    <div>
+      <h2>Nearest peaks</h2>
+      <ul class="near">
+        {near.map(({ peak: q, km }) => (
+          <li><a href={peakUrl(q)}>{q.n}<span>{fmt(q.e)} m, {km < 10 ? km.toFixed(1) : fmt(km)} km away</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { initPeak } from '../../scripts/peak';
+  initPeak();
+</script>

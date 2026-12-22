@@ -1,0 +1,13 @@
+# Cloudflare Pages headers
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/terrain/*
+  Cache-Control: public, max-age=2592000
+
+/relief.webp
+  Cache-Control: public, max-age=2592000
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
