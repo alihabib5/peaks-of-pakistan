@@ -7,7 +7,7 @@ interface Props {
   description: string;
   ogTitle?: string;
   jsonld?: object;
-  nav?: 'peaks' | 'makra' | 'about';
+  nav?: 'peaks' | 'k2' | 'makra' | 'about';
   noindex?: boolean;
 }
 const { title, description, ogTitle, jsonld, nav, noindex } = Astro.props;
@@ -42,15 +42,16 @@ const cur = (k: string) => (nav === k ? 'page' : undefined);
   <header><div class="wrap"><a class="brand" href="/">Peaks of Pakistan</a>
     <nav class="row" style="gap:28px" aria-label="Main">
       <a href="/peaks/" aria-current={cur('peaks')}>All peaks</a>
+      <a href="/guides/k2/" aria-current={cur('k2')}>K2 guide</a>
       <a href="/guides/makra/" aria-current={cur('makra')}>Makra guide</a>
       <a href="/about/" aria-current={cur('about')}>About</a>
     </nav></div></header>
   <main id="main"><slot /></main>
   <footer><div class="wrap">
     <div><strong>Peaks of Pakistan</strong><p>3D route guides to the mountains of Pakistan. The 3D views are illustrations: never navigate with them.</p>
-      <nav aria-label="Footer"><a href="/peaks/">All peaks</a><a href="/guides/makra/">Makra guide</a><a href="/about/">About and credits</a></nav>
+      <nav aria-label="Footer"><a href="/peaks/">All peaks</a><a href="/guides/k2/">K2 guide</a><a href="/guides/makra/">Makra guide</a><a href="/about/">About and credits</a></nav>
       <p class="made">Developed by The Kashkol Company. Follow them on <a href="https://www.linkedin.com/company/145583800/">LinkedIn</a> and <a href="https://www.instagram.com/thekashkolcompany/">Instagram</a>.</p></div>
-    <p>Elevation: Mapzen terrain tiles, with SRTM and GMTED2010 data courtesy of the U.S. Geological Survey. Trail: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Peak list: Wikidata and Wikipedia. The map shows relief only and does not mark any border.</p>
+    <p>Elevation: Mapzen terrain tiles, with SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; for K2, Copernicus DEM, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Trail: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Peak list: Wikidata and Wikipedia. The map shows relief only and does not mark any border.</p>
   </div></footer>
   <script>import '../scripts/ab';</script>
 </body>

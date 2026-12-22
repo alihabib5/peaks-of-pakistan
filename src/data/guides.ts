@@ -1,5 +1,5 @@
 // Route guides planned for launch and after, grouped by trip type.
-// Only Makra Peak has a finished guide; the rest show a "planned" note on their peak page.
+// Makra Peak and K2 have finished guides; the rest show a "planned" note on their peak page.
 export const PLANNED: [string, [string, string][]][] = [
   ['Day hikes', [
     ['tilla-jogian', 'Bheat village to the hilltop temples'],
@@ -30,7 +30,7 @@ export const PLANNED_IDS = new Set(PLANNED.flatMap(([, list]) => list.map(([id])
 export const TRIP: Record<string, [string, string]> = Object.fromEntries(
   PLANNED.flatMap(([type, list]) => list.map(([id, route]) => [id, [type.replace(/s$/, ''), route]])),
 );
-TRIP.makra = ['Full guide', TRIP.makra[1]];
+for (const id of ['makra', 'k2']) TRIP[id] = ['Full guide', TRIP[id][1]];
 TRIP.tirich = ['Expedition peak', 'In 3D only; no guide is planned'];
 
 // The most visited peaks, in display order.
@@ -50,7 +50,5 @@ export const NOTES: Record<string, string> = {
 
 // Labels placed on the home page's 3D scene.
 export const HOME_TAGS: [string, string][] = [
-  ['nanga', 'Nanga Parbat, 8,126 m'],
-  ['chongra-peak', 'Chongra Peak'],
-  ['shaigiri', 'Shaigiri'],
+  ['k2', 'K2, 8,611 m'],
 ];

@@ -30,7 +30,7 @@ export const PEAKS = peaksJson as Peak[];
 export const TERRAIN = terrainJson as unknown as Record<string, TerrainMeta>;
 export const BY: Record<string, Peak> = Object.fromEntries(PEAKS.map((p) => [p.id, p]));
 
-export const GUIDES = new Set(['makra']); // peaks with a finished route guide
+export const GUIDES = new Set(['makra', 'k2']); // peaks with a finished route guide
 
 export const peakUrl = (p: Peak | string) => {
   const id = typeof p === 'string' ? p : p.id;

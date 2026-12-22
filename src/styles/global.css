@@ -100,7 +100,7 @@ footer{background:var(--ink);color:var(--on-deep);padding-block:40px;font-size:1
 .prof{left:var(--gut);bottom:auto;top:12px;padding:8px 12px 4px}#psvg{height:54px}.hud{gap:2px 16px}.hud dd{font-size:16px}.hud .hp{display:none}.ctl button{width:36px;height:36px}.scene{top:150px}.stops{grid-template-columns:minmax(0,1fr)}.scene:not([open]){width:112px}
 .step{align-items:flex-end;padding-bottom:20px}.step>div{padding:18px 20px;width:100%}
 }
-@media(max-width:560px){header nav a+a{display:none}#hero h1{font-size:33px}#hero p{font-size:17px;margin:10px 0 16px}#hero{min-height:600px}.fgrid{grid-template-columns:minmax(0,1fr)}.fcard:nth-child(-n+2){grid-column:auto}.hud .hk{display:none}.tag{font-size:13px}.hint{bottom:80px}}
+@media(max-width:560px){header nav a+a{display:none}#hero h1{font-size:33px}#hero p{font-size:17px;margin:10px 0 16px}#hero{min-height:600px}.fgrid{grid-template-columns:minmax(0,1fr)}.fcard:nth-child(-n+2){grid-column:auto}.hud .hk{display:none}.hud{flex-wrap:nowrap;gap:2px 11px}.hud dd{font-size:15px;white-space:nowrap}.tag{font-size:13px}.hint{bottom:80px}}
 
 /* poster layer: after the travel-poster references */
 body{background:var(--cream);color:var(--ink)}
@@ -202,3 +202,4 @@ a.tag{text-decoration:none}
 #pstage .ur .ur-j{filter:drop-shadow(2px 2px 0 var(--night))}
 :is(.ur[data-place=peak],.ur[data-place=guide]) .ur-j path{stroke:currentColor;stroke-width:36;stroke-linejoin:round;paint-order:stroke}
 footer .made{margin-top:16px}
+@media(max-width:365px){.hud div:nth-child(3){display:none}}

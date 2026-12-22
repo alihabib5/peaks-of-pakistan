@@ -8,8 +8,8 @@
 |---|---|---|
 | Home: 3D hero, featured peaks, map and search | `/` | 1 |
 | Directory: map, filters and the full list | `/peaks/` | 1 |
-| Peak pages: turnable 3D model, facts, nearest peaks | `/peaks/<id>/` | 173 |
-| Route guide: scroll-driven 3D walk with profile and stops | `/guides/makra/` | 1 |
+| Peak pages: turnable 3D model, facts, nearest peaks | `/peaks/<id>/` | 174 |
+| Route guides: scroll-driven 3D walk with profile and stops | `/guides/k2/`, `/guides/makra/` | 2 |
 | About and credits | `/about/` | 1 |
 | Not found | `/404.html` | 1 |
 
@@ -51,8 +51,11 @@ The Vercel Hobby plan is for non-commercial use. The A/B event receiver in `func
 | `src/data/terrain.json` | Terrain index: the area each model covers, summit position, the height check, and the Makra route |
 | `public/terrain/<id>.webp` | Terrain models, one height about every 31 m: heights packed in lossless WebP, metres = (R × 256 + G) / 4. `card/` holds small copies for the featured cards |
 | `scripts/terrain.py` | Builds the terrain models from Mapzen elevation tiles and repairs holes, spikes and seams in the source data |
+| `scripts/copernicus.py` | Builds K2's model, the K2 base camp trek terrain (`k2-trek`) and its trail from Copernicus GLO-30 data |
 | `src/data/guides.ts` | Planned guides, featured peaks, notes for planned guides |
 | `src/data/makra.ts` | Makra Peak stops and texts |
+| `src/data/k2.ts`, `k2-route.json` | K2 base camp stops, texts and camera positions; the trail |
+| `src/components/RouteGuide.astro` | The 3D walk shared by every route guide |
 | `src/scripts/engine.ts` | The shared 3D engine (terrain, lighting, shadows, route, labels, card stills) |
 | `src/scripts/*.ts` | Page scripts: home, directory, peak, guide |
 | `src/styles/global.css` | All styles; colours and fonts are tokens at the top |
@@ -65,7 +68,7 @@ The Vercel Hobby plan is for non-commercial use. The A/B event receiver in `func
 
 ## Adding a route guide
 
-Copy `src/pages/guides/makra.astro` and `src/data/makra.ts`, add the trail to the peak's entry in `terrain.json` as `route`, and add the id to `GUIDES` in `src/lib/peaks.ts` so links point to the guide.
+Copy `src/pages/guides/k2.astro` and `src/data/k2.ts`, and give `RouteGuide` the terrain model, the trail, the stops and the opening camera. Add the id to `GUIDES` in `src/lib/peaks.ts` so links point to the guide, and to the list in `src/data/guides.ts` that marks full guides.
 
 ## A/B test: Urdu typeface
 
@@ -106,7 +109,8 @@ Compare clicks per exposure between A and B. Telling a 5% click rate from 6% nee
 - 20 peaks have a height or position the terrain does not confirm (`npm run check` lists them). Their pages say so.
 - Makra Peak: difficulty, best season and permit are still marked "To confirm".
 - Choose the site name and domain, then set `SITE_URL`.
-- Have someone who knows the Makra route read the guide.
+- Have someone who knows the Makra route read its guide, and someone who has walked to K2 base camp read that one.
+- K2 guide: permit rules for Pakistani citizens and jeep access to Jhola are not confirmed.
 
 ## Credits
 

@@ -24,8 +24,8 @@ CACHE = Path(sys.argv[1])
 META = json.loads(INDEX.read_text(encoding='utf-8'))
 FEATURED = set(re.findall(r"'([a-z0-9-]+)'", re.search(r'FEATURED[^=]*=\s*\[(.*?)\]', (ROOT / 'src/data/guides.ts').read_text(encoding='utf-8'), re.S).group(1)))
 CARD = 320
-# Extra repair where the radar source has large holes: metres around the summit to refill where it is implausibly steep.
-WEAK = {'k2': 1900}
+# Built by scripts/copernicus.py instead, because these tiles have holes on K2's south face.
+SKIP = {'k2'}
 
 
 def size(m):
@@ -65,7 +65,7 @@ def unseam(h):
     return h + (gaussian_filter1d(off, 14, mode='nearest') - off)[:, None]
 
 
-def repair(h, cell, weak=0, at=(0, 0)):
+def repair(h, cell):
     """Fill data glitches (spikes, pits and false walls on steep faces) from their surroundings,
     and calm speckle on flat ground. Real ridges and gullies stay as measured."""
     h = unseam(unseam(h).T).T
@@ -74,11 +74,6 @@ def repair(h, cell, weak=0, at=(0, 0)):
     bad = (d > max(70, cell * 2.6)) | ((np.hypot(gx, gy) > 2.8) & (d > 28))
     if bad.any():
         bad = binary_dilation(bad, iterations=5)
-    if weak:
-        yy, xx = np.mgrid[:h.shape[0], :h.shape[1]]
-        near = np.hypot(yy - at[0], xx - at[1]) * cell < weak
-        bad |= binary_dilation(near & (np.hypot(*np.gradient(gaussian_filter(h, 1), cell)) > 1.75), iterations=5)
-    if bad.any():
         bad[[0, -1], :] = bad[:, [0, -1]] = False
         lab, k = label(bad)
         for q in range(1, k + 1):  # keep each area's high point, so a summit inside a glitch survives
@@ -119,7 +114,7 @@ def build(k):
     # summit: the highest point near the one already indexed
     old = m['n']
     i, j = (round(v / (old - 1) * (n - 1)) for v in m['summit'])
-    h = repair(crop(m['b'], 12 if m['km'] > 12 else 13, n), cell, WEAK.get(k, 0), (i, j))
+    h = repair(crop(m['b'], 12 if m['km'] > 12 else 13, n), cell)
     r = int(450 / cell) + 1
     a, b = max(0, i - r), max(0, j - r)
     w = h[a:i + r + 1, b:j + r + 1]
@@ -138,7 +133,7 @@ def build(k):
     return dict(n=n, summit=[si, sj], top=round(top), old=old)
 
 
-keys = [k for k, m in META.items() if 'summit' in m]
+keys = [k for k, m in META.items() if 'summit' in m and k not in SKIP]
 notes = CACHE / 'built'
 notes.mkdir(exist_ok=True)
 if '--index' in sys.argv:

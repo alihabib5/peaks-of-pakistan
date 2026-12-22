@@ -1,6 +1,6 @@
 // Route guide: scroll drives the walker along the trail; profile chart, play, stop buttons and scene settings.
 import { TERRAIN, BY } from '../lib/peaks';
-import type { Settings, Engine } from './engine';
+import type { Settings, Engine, Tag } from './engine';
 
 const $ = <E extends Element = HTMLElement>(s: string) => document.querySelector(s) as unknown as E;
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -12,9 +12,14 @@ const PAUSE = '<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColo
 
 interface GuideData {
   route: [number, number, number, number][];
+  model: string;
   km: number;
-  summit: number;
-  stops: { k: number; n: string; e: number; c: [number, number, number] }[];
+  end: number;
+  tod: number;
+  look?: [number, number, number];
+  scale?: number;
+  stops: { k: number; n: string; e: number; c: [number, number, number, number?] }[];
+  peaks?: { id: string; show: [number, number] }[];
   overview: [number, number, number];
 }
 
@@ -22,6 +27,8 @@ export async function initGuide() {
   const D: GuideData = JSON.parse($('#guide-data').textContent!);
   const RT = D.route, KM = D.km, ST = D.stops, LAST = ST.length;
   const near = (k: number) => RT.reduce((a, r) => (Math.abs(r[3] - k) < Math.abs(a[3] - k) ? r : a));
+  const hs = RT.map((r) => r[2]).concat(D.end), span = Math.max(...hs) - Math.min(...hs);
+  const LO = Math.min(...hs) - span * 0.07, HI = Math.max(...hs) + span * 0.05; // height range of the profile
   const prog = { k: 0, s: 0 };
   let G: Engine | null = null;
 
@@ -29,9 +36,9 @@ export async function initGuide() {
   const ps = $<SVGSVGElement>('#psvg');
   let PX: ((k: number) => number) | null = null, PY: (e: number) => number;
   function drawProf() {
-    const w = ps.clientWidth || 600, h = ps.clientHeight || 90, lo = 2300, hi = 3950;
+    const w = ps.clientWidth || 600, h = ps.clientHeight || 90;
     PX = (k) => 8 + (k / KM) * (w - 16);
-    PY = (e) => h - 14 - ((e - lo) / (hi - lo)) * (h - 26);
+    PY = (e) => h - 14 - ((e - LO) / (HI - LO)) * (h - 26);
     const pts = RT.map((r) => `${PX!(r[3]).toFixed(1)},${PY(r[2]).toFixed(1)}`).join(' ');
     ps.innerHTML = `<defs><clipPath id="pc"><rect id="pr" x="0" y="-20" width="${w}" height="${h + 40}" transform-origin="0 0"/></clipPath></defs>`
       + `<polygon points="${PX(0)},${h - 14} ${pts} ${PX(KM)},${h - 14}" fill="#24343a"/>`
@@ -46,7 +53,7 @@ export async function initGuide() {
     const r = near(k);
     $('#pr').setAttribute('transform', `scale(${PX(k) / (ps.clientWidth || 600)} 1)`);
     $('#pm').setAttribute('transform', `translate(${PX(k)} ${PY(r[2])})`);
-    const top = k >= KM - 0.02, e = top ? D.summit : r[2], n = Math.round(prog.s);
+    const top = k >= KM - 0.02, e = top ? D.end : r[2], n = Math.round(prog.s);
     $('#pk').textContent = `${k.toFixed(1)} km`;
     $('#ph').textContent = `${fmt(e)} m`;
     $('#hg').textContent = `+${fmt(Math.max(0, e - RT[0][2]))} m`;
@@ -122,7 +129,7 @@ export async function initGuide() {
   readScroll();
 
   /* scene settings */
-  const settings: Settings = { season: 'summer', weather: 'clear', tod: 8 };
+  const settings: Settings = { season: 'summer', weather: 'clear', tod: D.tod };
   document.querySelectorAll<HTMLElement>('.pick').forEach((p) => (p.onclick = (e) => {
     const v = (e.target as HTMLElement).dataset.v;
     if (!v) return;
@@ -144,9 +151,10 @@ export async function initGuide() {
     const { createEngine, canWebGL, noWebGL } = await import('./engine');
     if (!canWebGL()) { noWebGL(stage); return; }
     G = createEngine(TERRAIN, BY, settings);
-    await G.show('guide', 'makra', stage, {
-      guide: { route: RT, km: KM, cams: [D.overview, ...ST.map((s) => s.c)], stops: ST, prog },
-      tags: ST.map((s, i) => ({ label: s.n, html: `<b>${s.n}<span>${fmt(s.e)} m</span></b>`, km: s.k, i, onClick: () => goStep(i + 1) })),
+    await G.show('guide', D.model, stage, {
+      guide: { route: RT, km: KM, cams: [D.overview, ...ST.map((s) => s.c)], stops: ST, prog, look: D.look, scale: D.scale },
+      tags: ST.map((s, i) => ({ label: s.n, html: `<b>${s.n}<span>${fmt(s.e)} m</span></b>`, km: s.k, i, onClick: () => goStep(i + 1) } as Tag))
+        .concat((D.peaks ?? []).map(({ id, show }) => ({ label: BY[id].n, html: `<b>${BY[id].n}<span>${fmt(BY[id].e)} m</span></b>`, la: BY[id].la, lo: BY[id].lo, show }))),
     });
   } catch (e) {
     console.error(e);

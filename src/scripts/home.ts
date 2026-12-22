@@ -1,4 +1,4 @@
-// Home: the Nanga Parbat hero scene and 3D stills for the featured cards.
+// Home: the K2 hero scene and 3D stills for the featured cards.
 import { TERRAIN, BY, peakUrl } from '../lib/peaks';
 import { HOME_TAGS } from '../data/guides';
 import { relief } from './relief';
@@ -26,8 +26,8 @@ export async function initHome() {
     const G = createEngine(TERRAIN, BY);
     draw = (c) => G.thumb(c);
     ready!();
-    const n = BY.nanga;
-    await G.show('home', 'nanga-home', hero, {
+    const n = BY.k2;
+    await G.show('home', 'k2', hero, {
       look: n,
       tags: HOME_TAGS.map(([id, label]) => ({ label, la: BY[id].la, lo: BY[id].lo, href: peakUrl(id) })),
     });

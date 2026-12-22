@@ -13,10 +13,10 @@ const jsonld = {
   description: '3D route guides and terrain models for the mountains of Pakistan.',
 };
 ---
-<Base title="Peaks of Pakistan: 3D route guides to Pakistan’s mountains" description={`Walk real mountain terrain in 3D before you go. ${PEAKS.length} peaks from K2 to the Margalla Hills, and a full route guide to Makra Peak.`} jsonld={jsonld}>
+<Base title="Peaks of Pakistan: 3D route guides to Pakistan’s mountains" description={`Walk real mountain terrain in 3D before you go. ${PEAKS.length} peaks from K2 to the Margalla Hills, and full route guides to K2 base camp and Makra Peak.`} jsonld={jsonld}>
   <div class="stage" id="hero">
     <div class="copy"><div class="wrap"><h1>Pakistan’s peaks</h1><Urdu class="ur-big" text={UR.hero} place="hero" /><p>Walk real mountain terrain in 3D before you lace your boots.</p></div></div>
-    <a class="ticket" href="/guides/makra/" data-track="hero_ticket"><small>Full 3D guide</small><strong>Makra Peak</strong><span>3,885 m, from Shogran</span><i></i><em>Walk the route</em></a>
+    <a class="ticket" href={peakUrl('k2')} data-track="hero_ticket"><small>Full 3D guide</small><strong>K2</strong><span>Askole to base camp, 89 km</span><i></i><em>Walk the route</em></a>
     <div class="band"><div class="wrap"><span>Karakoram</span><span>Himalaya</span><span>Hindu Kush</span><span>Salt Range</span><em>{PEAKS.length} peaks in true-scale 3D</em></div></div>
   </div>
 

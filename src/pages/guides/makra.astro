@@ -1,20 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { BY, fmt } from '../../lib/peaks';
-import Urdu from '../../components/Urdu.astro';
+import RouteGuide from '../../components/RouteGuide.astro';
 import { STOPS, KM, ROUTE, SUMMIT, START_E, GAIN, TRAILHEAD } from '../../data/makra';
 
 const p = BY.makra;
-const svg18 = (d: string) => `<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
 const facts: [string, string][] = [
   ['Summit', `${fmt(SUMMIT)} m`], ['Start', `Shogran, ${fmt(START_E)} m`], ['Net gain', `${fmt(GAIN)} m`], ['One way', `${KM.toFixed(1)} km`],
   ['Range', 'Himalaya'], ['Coordinates', '34.57° N, 73.50° E'], ['Difficulty', 'To confirm'], ['Best season', 'To confirm'],
 ];
-const guideData = {
-  route: ROUTE, km: KM, summit: SUMMIT,
-  stops: STOPS.map((s) => ({ k: s.k, n: s.n, e: s.e, c: s.c })),
-  overview: [-32, 10.5, 5.2],
-};
 const jsonld = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -41,36 +35,11 @@ const jsonld = {
   jsonld={jsonld}
   nav="makra"
 >
-  <script slot="head" type="application/json" id="guide-data" set:html={JSON.stringify(guideData)} />
-  <div id="walk">
-    <div class="stage" id="gstage">
-      <details class="scene" id="scene"><summary>Scene</summary><div>
-        <fieldset><legend>Season</legend><div class="pick" data-k="season"><button type="button" aria-pressed="true" data-v="summer">Summer</button><button type="button" aria-pressed="false" data-v="autumn">Autumn</button><button type="button" aria-pressed="false" data-v="winter">Winter</button></div></fieldset>
-        <fieldset><legend>Weather</legend><div class="pick" data-k="weather"><button type="button" aria-pressed="true" data-v="clear">Clear</button><button type="button" aria-pressed="false" data-v="haze">Haze</button><button type="button" aria-pressed="false" data-v="snow">Snowfall</button></div></fieldset>
-        <label>Time of day <span id="tlab">8:00</span><input type="range" id="tod" min="5.5" max="18.5" step=".25" value="8"></label>
-        <span class="fine">Simulated, not a forecast</span></div></details>
-      <div class="prof"><div class="top">
-        <dl class="hud"><div><dt>Stop</dt><dd id="hs">Start</dd></div><div><dt>Height</dt><dd id="ph">{fmt(START_E)} m</dd></div><div><dt>Net gain</dt><dd id="hg">+0 m</dd></div><div class="hk"><dt>Walked</dt><dd id="pk">0.0 km</dd></div><div class="hp"><dt>Progress</dt><dd id="hp">0%</dd></div></dl>
-        <div class="ctl">
-          <button type="button" id="bprev" aria-label="Previous stop" disabled set:html={svg18('M5 4h2.4v12H5zM16 4v12l-8-6z')} />
-          <button type="button" id="bplay" aria-label="Play the route" set:html={svg18('M6 3.5v13l11-6.5z')} />
-          <button type="button" id="bnext" aria-label="Next stop" set:html={svg18('M12.6 4H15v12h-2.6zM4 4v12l8-6z')} />
-        </div></div>
-        <svg id="psvg" role="group" aria-label="Elevation profile. Choose a stop to move there."></svg>
-      </div>
-    </div>
-    <div id="steps">
-      <section class="step" id="s0"><div><h1>Makra Peak</h1><Urdu text={p.u!} place="guide" style="text-align:left" /><p>A ridge walk above the Kaghan Valley, from Shogran to 3,885 m. Scroll to walk it.</p><div class="row" style="margin-top:18px"><button type="button" class="btn" id="play" data-track="guide_play">Play the route</button></div></div></section>
-      {STOPS.map((s, i) => (
-        <section class="step" id={`s${i + 1}`}><div>
-          <h2>{s.n}</h2><div class="big" style="margin-top:12px">{fmt(s.e)} m</div>
-          <span class="fine">{i ? `${s.k.toFixed(1)} km from Shogran` : 'Start of the walk'}</span>
-          <p>{s.t}</p>
-          {i === STOPS.length - 1 && <div class="row" style="margin-top:16px"><a class="btn alt" href="/peaks/miranjani/">See Miranjani next</a></div>}
-        </div></section>
-      ))}
-    </div>
-  </div>
+  <RouteGuide
+    title="Makra Peak" urdu={p.u!} stops={STOPS} next={['/peaks/miranjani/', 'See Miranjani next']}
+    intro="A ridge walk above the Kaghan Valley, from Shogran to 3,885 m. Scroll to walk it."
+    data={{ model: 'makra', route: ROUTE, km: KM, end: SUMMIT, overview: [-32, 10.5, 5.2] }}
+  />
   <div class="facts"><div class="wrap"><dl>{facts.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div></div>
   <div class="wrap body">
     <div class="full"><h2>The route, stop by stop</h2><ol class="stops">{STOPS.map((s) => <li><h3>{s.n}</h3><em>{fmt(s.e)} m</em><p>{s.t}</p></li>)}</ol></div>
@@ -90,8 +59,3 @@ const jsonld = {
       <li>Altitude advice: <a href="https://www.nhs.uk/conditions/altitude-sickness/">NHS guidance on altitude sickness</a>.</li></ul></div>
   </div>
 </Base>
-
-<script>
-  import { initGuide } from '../../scripts/guide';
-  initGuide();
-</script>

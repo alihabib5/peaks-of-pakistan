@@ -15,8 +15,9 @@ for (const p of peaks) {
   if (!terrain[p.id]) errors.push(`${p.id}: no terrain model in terrain.json`);
   else if (!existsSync(`public/terrain/${p.id}.webp`)) errors.push(`${p.id}: public/terrain/${p.id}.webp is missing`);
 }
-for (const k of ['nanga-home', 'makra']) if (!existsSync(`public/terrain/${k}.webp`)) errors.push(`public/terrain/${k}.webp is missing`);
+for (const k of ['k2-trek', 'makra']) if (!existsSync(`public/terrain/${k}.webp`)) errors.push(`public/terrain/${k}.webp is missing`);
 if (!terrain.makra?.route?.length) errors.push('makra: route is missing');
+if (!JSON.parse(readFileSync('src/data/k2-route.json', 'utf8')).length) errors.push('k2: route is missing');
 
 const unconfirmed = peaks.filter((p) => terrain[p.id]?.ok === false).map((p) => p.n);
 console.log(`${peaks.length} peaks, ${Object.keys(terrain).length} terrain entries`);

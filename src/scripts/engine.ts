@@ -6,19 +6,23 @@ import * as T from 'three';
 import type { Peak, TerrainMeta } from '../lib/peaks';
 
 export type Mode = 'home' | 'peak' | 'guide';
-export interface Tag { label: string; la?: number; lo?: number; href?: string; html?: string; i?: number; onClick?: () => void; km?: number }
+export interface Tag { label: string; la?: number; lo?: number; href?: string; html?: string; i?: number; onClick?: () => void; km?: number; show?: [number, number] }
 export interface GuideHooks {
   route: [number, number, number, number][];
   km: number;
-  cams: [number, number, number][]; // one per stop, plus the overview first
+  cams: [number, number, number, number?][]; // heading, distance, height, aim above the marker; the overview first, then one per stop
   stops: { k: number }[];
   prog: { k: number; s: number };
+  look?: [number, number, number]; // what the opening view looks at
+  scale?: number; // size of the trail and marker
 }
 export interface Settings { season: string; weather: string; tod: number }
 
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// K2 is seen from the north-west: its south face has holes in the source elevation data.
+const TURN: Record<string, number> = { k2: -2.5 };
 const LOW = ['makra', 'miranjani', 'mushkpuri', 'ganga-choti', 'pir-chinasi', 'musa-ka-musalla', 'tilla-jogian'];
 
 const VERT = `uniform vec4 uvT;varying vec3 vp;varying vec2 vt;varying float vd;
@@ -46,7 +50,7 @@ vec3 low=mix(mead,forest,wood);low=mix(low,scree,smoothstep(3600.,4250.,hh));
 vec3 c=mix(mix(dry,scree,smoothstep(2800.,4200.,hh)),low,green);
 c=mix(c,rock,cliff*(1.-.55*wood*green));
 float s=smoothstep(snow-500.,snow+500.,hm+(mid-.5)*300.+north*260.-cv*240.);
-s*=1.-smoothstep(.17,.47,st+cv*.06-smoothstep(snow-200.,snow+1900.,hm)*.09);s=smoothstep(fn-.2,fn+.2,mix(-.3,1.3,s));
+s*=1.-smoothstep(.17,.47,st+(N(P*vec3(5.,1.6,5.)+31.).x-.5)*.3+cv*.06-smoothstep(snow-200.,snow+1900.,hm)*.09);s=smoothstep(fn-.2,fn+.2,mix(-.3,1.3,s));
 c=mix(c,vec3(.8,.84,.89)*(1.+.16*v),s);
 float bump=mix(mix(.22,.5,cliff),.42,wood*green)*(1.-.75*s);g=mix(g,rg*.85,cliff*(1.-s)*(1.-wood*green));n=normalize(n-bump*(g-dot(g,n)*n));
 // light: sun with cast shadow, open sky, and light bounced off the slopes around
@@ -97,7 +101,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
   const terr = new T.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, defines: { OCT: small ? 3 : 4 } });
 
   let cur: any = null, ctl: any = null, host: HTMLElement | null = null, dirty = true, mode: Mode | '' = '';
-  let snowP: any = null, tags: { el: HTMLElement; p: T.Vector3; i?: number }[] = [];
+  let snowP: any = null, tags: { el: HTMLElement; p: T.Vector3; i?: number; show?: [number, number] }[] = [];
   let guide: GuideHooks | null = null, line: any = null, ball: any = null, curve: any = null;
   const cache: Record<string, Promise<Heights>> = {};
 
@@ -210,7 +214,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     const sea = mode === 'guide' ? settings.season : 'summer', k = cur?.k as string | undefined;
     U.aut.value = sea === 'autumn' ? 1 : sea === 'winter' ? 0.6 : 0;
     U.snow.value = sea === 'winter' ? 2350 : k && isLow(k) ? 4600 : 5050;
-    U.green.value = !k ? 1 : isLow(k) ? (BY[k]?.g === 'South and west' ? 0.35 : 1) : k.startsWith('nanga') ? 0.6 : 0.3;
+    U.green.value = !k ? 1 : isLow(k) ? (BY[k]?.g === 'South and west' ? 0.35 : 1) : k.startsWith('nanga') ? 0.6 : k.startsWith('k2') ? 0.08 : 0.3; // the Baltoro is bare rubble and ice
     if (snowP) snowP.visible = wx === 'snow';
     shade();
     dirty = true;
@@ -247,10 +251,10 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
   }
 
   function addRoute() {
-    const RT = guide!.route;
+    const RT = guide!.route, sc = guide!.scale ?? 1;
     const pts = RT.filter((_, i) => i % 2 === 0 || i === RT.length - 1).map((r) => {
       const x = -6 + r[1] * cur.sx, z = -cur.dz / 2 + r[0] * cur.sz;
-      return new T.Vector3(x, cur.Y(x, z) + 0.018, z);
+      return new T.Vector3(x, cur.Y(x, z) + 0.018 * sc, z);
     });
     curve = new T.CatmullRomCurve3(pts, false, 'centripetal');
     const m = new T.ShaderMaterial({
@@ -258,10 +262,10 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
       vertexShader: 'varying float u;void main(){u=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z-=.0012*gl_Position.w;}',
       fragmentShader: 'varying float u;uniform float p;void main(){gl_FragColor=vec4(u<=p?vec3(1.,.42,.05):vec3(1.),1.);}',
     });
-    line = new T.Mesh(new T.TubeGeometry(curve, 700, 0.013, 6), m);
-    ball = new T.Mesh(new T.SphereGeometry(0.05, 20, 14), new T.MeshBasicMaterial({ color: '#ff7a1a', depthTest: false, transparent: true }));
+    line = new T.Mesh(new T.TubeGeometry(curve, Math.max(700, RT.length * 2), 0.013 * sc, 6), m);
+    ball = new T.Mesh(new T.SphereGeometry(0.05 * sc, 20, 14), new T.MeshBasicMaterial({ color: '#ff7a1a', depthTest: false, transparent: true }));
     ball.renderOrder = 6;
-    const ring = new T.Mesh(new T.SphereGeometry(0.066, 20, 14), new T.MeshBasicMaterial({ color: '#fff', depthTest: false, transparent: true }));
+    const ring = new T.Mesh(new T.SphereGeometry(0.066 * sc, 20, 14), new T.MeshBasicMaterial({ color: '#fff', depthTest: false, transparent: true }));
     ring.renderOrder = 5;
     ball.add(ring);
     cur.gr.add(line, ball);
@@ -276,15 +280,16 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
   const tmp = new T.Vector3(), want = new T.Vector3(), look = new T.Vector3(), lookW = new T.Vector3();
   let snap = true;
   function guideCam() {
-    const { prog, km, cams } = guide!;
+    const { prog, km, cams, look: L = [0, 0.9, 0.3], scale: sc = 1 } = guide!;
     const s = prog.s, i = Math.floor(s), f = s - i, pt = curve.getPointAt(clamp(prog.k / km, 0, 1), tmp);
     ball.position.copy(pt);
     U.pi.value = clamp(prog.k / km, 0, 1);
     const a = cams[i], b = cams[Math.min(i + 1, cams.length - 1)];
     const A = (mix(a[0], b[0], f) * Math.PI) / 180, d = mix(a[1], b[1], f), h = mix(a[2], b[2], f), o = clamp(1 - s, 0, 1);
-    lookW.set(mix(pt.x, 0, o), mix(pt.y + 0.12, 0.9, o), mix(pt.z, 0.3, o));
+    lookW.set(mix(pt.x, L[0], o), mix(pt.y + 0.12 * sc, L[1], o), mix(pt.z, L[2], o));
     want.set(lookW.x + Math.sin(A) * d, lookW.y + h, lookW.z - Math.cos(A) * d);
-    want.y = Math.max(want.y, cur.Y(want.x, want.z) + 0.3);
+    lookW.y += mix(a[3] ?? 0, b[3] ?? 0, f);
+    want.y = Math.max(want.y, cur.Y(want.x, want.z) + 0.3 * sc);
   }
 
   function mkTags(list: Tag[]) {
@@ -297,7 +302,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
       el.innerHTML = `${t.html ?? `<b>${t.label}</b>`}<i></i>`;
       host!.append(el);
       const p = t.km != null && curve ? curve.getPointAt(clamp(t.km / guide!.km, 0, 1)).clone() : cur.ll(t.la!, t.lo!);
-      return { el, p, i: t.i };
+      return { el, p, i: t.i, show: t.show };
     });
   }
 
@@ -307,7 +312,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
       tmp.copy(t.p).project(cam);
       const x = ((tmp.x + 1) / 2) * w, y = ((1 - tmp.y) / 2) * h;
       t.el.style.transform = `translate(${x - t.el.offsetWidth / 2}px,${y - t.el.offsetHeight}px)`;
-      t.el.style.visibility = tmp.z > 1 || x < 30 || x > w - 30 || y < 60 || (t.i != null && Math.abs(t.i + 1 - s) > 1.6) ? 'hidden' : '';
+      t.el.style.visibility = tmp.z > 1 || x < 30 || x > w - 30 || y < 44 || (t.i != null && Math.abs(t.i + 1 - s) > 1.6) || (t.show && (s < t.show[0] || s > t.show[1])) ? 'hidden' : '';
       if (t.i != null) t.el.classList.toggle('on', Math.round(s) === t.i + 1);
     }
   }
@@ -328,7 +333,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
   }
   new ResizeObserver(size).observe(document.body);
 
-  let seen = true, ready = false;
+  let seen = true, ready = false, key = '';
   const io = new IntersectionObserver((e) => { for (const x of e) if (x.target === host) seen = x.isIntersecting; });
 
   /** Mount a terrain model into a stage element. */
@@ -338,7 +343,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     el.append(l);
     const g = await img(k);
     ready = false;
-    mode = m; host = el; guide = opt.guide ?? null;
+    mode = m; key = k; host = el; guide = opt.guide ?? null;
     cur = build(k, g, small || m === 'home' ? 2 : 1);
     use(cur);
     S.add(cur.gr);
@@ -362,7 +367,10 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
         const f = cur.ll(35.38685, 74.58416), v = f.clone().sub(p).setY(0).normalize();
         ctl.target.set(mix(p.x, f.x, 0.45), mix(p.y, f.y, 0.6), mix(p.z, f.z, 0.45));
         cam.position.set(ctl.target.x + v.x * d * 0.8, ctl.target.y + d * 0.34, ctl.target.z + v.z * d * 0.8);
-      } else cam.position.set(ctl.target.x - d * 0.42, ctl.target.y + d * 0.17, ctl.target.z + d * 0.88);
+      } else {
+        const a = TURN[k] ?? -0.445;
+        cam.position.set(ctl.target.x + Math.sin(a) * d * 0.975, ctl.target.y + d * 0.17, ctl.target.z + Math.cos(a) * d * 0.975);
+      }
       ctl.minDistance = d * 0.45; ctl.maxDistance = d * 1.5;
       ctl.update();
       ctl.addEventListener('change', () => (dirty = true));
@@ -388,7 +396,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     last = t;
     if (!cur || !ready || !seen || !host || !host.clientWidth) return;
     if (mode === 'home') {
-      const a = calm.matches ? -0.35 : -0.35 + Math.sin(t * 0.00007) * 0.22, w = host.clientWidth > 900, d = w ? 6.6 : 8.5;
+      const a = (TURN[key] ?? -0.35) + (calm.matches ? 0 : Math.sin(t * 0.00007) * 0.22), w = host.clientWidth > 900, d = w ? 6.6 : 8.5;
       cam.position.set(look.x + Math.sin(a) * d, look.y + (w ? 1.15 : 1.7), look.z + Math.cos(a) * d);
       cam.lookAt(look);
       if (!calm.matches) dirty = true;
@@ -432,7 +440,8 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     R.setSize(W, H, false);
     cam.aspect = W / H; cam.fov = W < H ? 46 : 34; cam.clearViewOffset(); cam.updateProjectionMatrix();
     const p = t.ll(BY[k].la, BY[k].lo), d = (W < H ? 6.6 : 5.4) + Math.max(0, p.y - 2.4) * 1.3, z = p.z > 1.6 ? -1 : 1; // look in from the side with more terrain
-    cam.position.set(p.x - d * 0.42, p.y * 0.55 + d * 0.2, p.z + d * 0.88 * z);
+    if (TURN[k]) cam.position.set(p.x + Math.sin(TURN[k]) * d * 0.975, p.y * 0.55 + d * 0.2, p.z + Math.cos(TURN[k]) * d * 0.975);
+    else cam.position.set(p.x - d * 0.42, p.y * 0.55 + d * 0.2, p.z + d * 0.88 * z);
     cam.lookAt(p.x, p.y * 0.52, p.z);
     cam.updateMatrixWorld();
     R.render(S, cam);

@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import RouteGuide from '../../components/RouteGuide.astro';
+import { BY, fmt } from '../../lib/peaks';
+import { STOPS, PEAK_TAGS, KM, ROUTE, START_E, END_E, K2_E } from '../../data/k2';
+
+const p = BY.k2, km = Math.round(KM);
+const facts: [string, string][] = [
+  ['Ends at', `K2 base camp, ${fmt(END_E)} m`], ['Start', `Askole, ${fmt(START_E)} m`], ['Net gain', `${fmt(END_E - START_E)} m`], ['One way', `${km} km`],
+  ['Usual length', '14 to 16 days'], ['Best months', 'July and August'], ['Region', 'Karakoram'], ['K2 summit', `${fmt(K2_E)} m`],
+];
+const qa: [string, string][] = [
+  ['How long is the trek?', `The mapped trail is ${km} km one way from Askole. The national park suggests 14 to 16 days for the round trip from Skardu, with a rest day.`],
+  ['When is the best time to go?', 'July and August are the safest months. The trail can be walked from June to September; outside those months it is winter up there.'],
+  ['Do I need a permit?', 'Foreign visitors do: this is a restricted area, so you need a trekking permit and a licensed guide or company. We could not confirm the rules for Pakistani citizens. Check with the national park office in Skardu before you go.'],
+  ['Do I climb K2 on this trek?', 'No. The trek ends at base camp. Climbing K2 is a serious expedition with its own permit.'],
+];
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Mountain', name: 'K2', alternateName: p.u,
+      description: 'The second highest mountain in the world, 8,611 m, in the Karakoram of Pakistan.',
+      geo: { '@type': 'GeoCoordinates', latitude: p.la, longitude: p.lo, elevation: `${K2_E} m` },
+      containedInPlace: { '@type': 'Country', name: 'Pakistan' },
+    },
+    { '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ],
+};
+---
+<Base
+  title="K2 base camp trek in 3D: Askole to Concordia and K2 | Peaks of Pakistan"
+  description={`Walk the ${km} km K2 base camp trek in 3D, camp by camp: Askole, Paiju, Urdukas, Concordia and the foot of K2, with heights, distances and safety notes.`}
+  ogTitle="K2 base camp trek in 3D"
+  jsonld={jsonld}
+  nav="k2"
+>
+  <RouteGuide
+    title="K2 base camp" urdu={p.u!} stops={STOPS} next={['/peaks/k2/', 'Turn K2 in 3D']}
+    intro={`The great Karakoram trek, ${km} km from Askole to the foot of K2. Scroll to walk it.`}
+    data={{ model: 'k2-trek', route: ROUTE, km: KM, end: END_E, overview: [-128, 6.4, 3.1], look: [1.4, 0.2, 0.05], scale: 0.5, tod: 15, peaks: PEAK_TAGS }}
+  />
+  <div class="facts"><div class="wrap"><dl>{facts.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div></div>
+  <div class="wrap body">
+    <div class="full"><h2>The trek, camp by camp</h2><ol class="stops">{STOPS.map((s) => <li><h3>{s.n}</h3><em>{fmt(s.e)} m</em><p>{s.t}</p></li>)}</ol></div>
+    <div><h2>Before you go</h2><ul>
+      <li>Altitude sickness is common on this trek and can kill. Above 3,000 m, try not to sleep more than 500 m higher than the night before. If you get worse, go down.</li>
+      <li>Do not go alone. Go with a registered guide and porters who know the glacier.</li>
+      <li>Side streams rise in the afternoon heat. Cross them early in the day.</li>
+      <li>Rescue is by army helicopter only and is very expensive. Check that your insurance covers it.</li>
+      <li>Carry your rubbish out, and use the camp toilets where there are any.</li>
+      <li>This 3D view is an illustration. Do not navigate with it.</li></ul></div>
+    <div><h2>Questions</h2>
+      {qa.map(([q, a], i) => <details class="q" open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div><h2>Sources</h2><ul>
+      <li>Trail and camps: mapped by <a href="https://www.openstreetmap.org/relation/21993817">OpenStreetMap contributors</a>. Above Concordia the map is rough, and the path on the ice changes every season.</li>
+      <li>Terrain: Copernicus DEM, a 30 m grid. Camp heights are read from it, so they can differ a little from other guides.</li>
+      <li>Days, seasons and permits: <a href="https://www.cknp.org/k2-base-camp-trek-guide/">Central Karakoram National Park</a>, <a href="https://en.wikivoyage.org/wiki/K2_base_camp_trek">Wikivoyage</a> and <a href="https://www.dawn.com/news/2026057">Dawn</a>.</li>
+      <li>Altitude advice: <a href="https://www.nhs.uk/conditions/altitude-sickness/">NHS guidance on altitude sickness</a>.</li></ul></div>
+  </div>
+</Base>

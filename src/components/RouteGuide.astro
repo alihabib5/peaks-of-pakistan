@@ -1,0 +1,65 @@
+---
+// The scroll-driven 3D walk shared by every route guide: stage, scene settings, profile and stop cards.
+// src/scripts/guide.ts reads #guide-data and drives it.
+import { fmt } from '../lib/peaks';
+import Urdu from './Urdu.astro';
+
+interface Stop { k: number; n: string; t: string; e: number; c: [number, number, number, number?] }
+interface Props {
+  title: string;
+  urdu: string;
+  intro: string;
+  stops: Stop[];
+  next: [string, string]; // link and label on the last card
+  data: {
+    model: string; // terrain model in public/terrain
+    route: [number, number, number, number][];
+    km: number;
+    end: number; // height shown at the end of the route, m
+    overview: [number, number, number]; // opening camera: heading, distance, height
+    look?: [number, number, number]; // what the opening camera looks at
+    scale?: number; // size of the trail and marker, for models that cover more ground
+    tod?: number; // opening time of day
+    peaks?: { id: string; show: [number, number] }[]; // peaks named in the scene between two stops
+  };
+}
+const { title, urdu, intro, stops, next, data } = Astro.props;
+const tod = data.tod ?? 8;
+const guideData = { ...data, tod, stops: stops.map(({ k, n, e, c }) => ({ k, n, e, c })) };
+const svg18 = (d: string) => `<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
+---
+<script is:inline type="application/json" id="guide-data" set:html={JSON.stringify(guideData)} />
+<div id="walk">
+  <div class="stage" id="gstage">
+    <details class="scene" id="scene"><summary>Scene</summary><div>
+      <fieldset><legend>Season</legend><div class="pick" data-k="season"><button type="button" aria-pressed="true" data-v="summer">Summer</button><button type="button" aria-pressed="false" data-v="autumn">Autumn</button><button type="button" aria-pressed="false" data-v="winter">Winter</button></div></fieldset>
+      <fieldset><legend>Weather</legend><div class="pick" data-k="weather"><button type="button" aria-pressed="true" data-v="clear">Clear</button><button type="button" aria-pressed="false" data-v="haze">Haze</button><button type="button" aria-pressed="false" data-v="snow">Snowfall</button></div></fieldset>
+      <label>Time of day <span id="tlab">{tod}:00</span><input type="range" id="tod" min="5.5" max="18.5" step=".25" value={tod}></label>
+      <span class="fine">Simulated, not a forecast</span></div></details>
+    <div class="prof"><div class="top">
+      <dl class="hud"><div><dt>Stop</dt><dd id="hs">Start</dd></div><div><dt>Height</dt><dd id="ph">{fmt(stops[0].e)} m</dd></div><div><dt>Net gain</dt><dd id="hg">+0 m</dd></div><div class="hk"><dt>Walked</dt><dd id="pk">0.0 km</dd></div><div class="hp"><dt>Progress</dt><dd id="hp">0%</dd></div></dl>
+      <div class="ctl">
+        <button type="button" id="bprev" aria-label="Previous stop" disabled set:html={svg18('M5 4h2.4v12H5zM16 4v12l-8-6z')} />
+        <button type="button" id="bplay" aria-label="Play the route" set:html={svg18('M6 3.5v13l11-6.5z')} />
+        <button type="button" id="bnext" aria-label="Next stop" set:html={svg18('M12.6 4H15v12h-2.6zM4 4v12l8-6z')} />
+      </div></div>
+      <svg id="psvg" role="group" aria-label="Elevation profile. Choose a stop to move there."></svg>
+    </div>
+  </div>
+  <div id="steps">
+    <section class="step" id="s0"><div><h1>{title}</h1><Urdu text={urdu} place="guide" style="text-align:left" /><p>{intro}</p><div class="row" style="margin-top:18px"><button type="button" class="btn" id="play" data-track="guide_play">Play the route</button></div></div></section>
+    {stops.map((s, i) => (
+      <section class="step" id={`s${i + 1}`}><div>
+        <h2>{s.n}</h2><div class="big" style="margin-top:12px">{fmt(s.e)} m</div>
+        <span class="fine">{i ? `${s.k.toFixed(1)} km from ${stops[0].n}` : 'Start of the walk'}</span>
+        <p>{s.t}</p>
+        {i === stops.length - 1 && <div class="row" style="margin-top:16px"><a class="btn alt" href={next[0]}>{next[1]}</a></div>}
+      </div></section>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { initGuide } from '../scripts/guide';
+  initGuide();
+</script>

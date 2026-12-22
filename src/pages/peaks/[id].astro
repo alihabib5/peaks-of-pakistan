@@ -5,17 +5,20 @@ import { PLANNED_IDS, NOTES, TRIP } from '../../data/guides';
 import Urdu from '../../components/Urdu.astro';
 
 export function getStaticPaths() {
-  return PEAKS.filter((p) => !GUIDES.has(p.id)).map((p) => ({ params: { id: p.id }, props: { peak: p } }));
+  return PEAKS.map((p) => ({ params: { id: p.id }, props: { peak: p } }));
 }
 
 const { peak } = Astro.props as { peak: Peak };
 const t = TERRAIN[peak.id];
-const planned = PLANNED_IDS.has(peak.id);
+const guided = GUIDES.has(peak.id);
+const planned = PLANNED_IDS.has(peak.id) && !guided;
 const range = peak.s || peak.g;
 const near = nearest(peak);
 const mismatch = t?.ok === false;
-const text = planned
-  ? NOTES[peak.id] ?? 'This is one of the planned route guides, with a trail to scroll through like Makra Peak.'
+const text = guided
+  ? 'This mountain has a full route guide: scroll along the trail in 3D, with every stop, its height and safety notes.'
+  : planned
+  ? NOTES[peak.id] ?? 'This is one of the planned route guides, with a trail to scroll through like K2 base camp.'
   : 'Directory pages show the mountain and its checked facts. They give no route or climbing advice until a route has been researched.';
 
 const jsonld = {
@@ -64,11 +67,11 @@ const jsonld = {
   </dl></div></div>
   <div class="wrap body">
     <div>
-      <h2>{planned ? 'Route guide planned' : 'About this page'}</h2>
+      <h2>{guided ? 'Walk the route' : planned ? 'Route guide planned' : 'About this page'}</h2>
       <p>{text}</p>
       {planned && TRIP[peak.id] && <p style="margin-top:12px"><b>{TRIP[peak.id][0]}:</b> {TRIP[peak.id][1]}.</p>}
       {mismatch && <p style="margin-top:12px">The terrain data reads {fmt(t.raw!)} m at the highest point near the listed position, against {fmt(peak.e)} m listed, so this peak’s position or height is not yet confirmed. The model shows the terrain as measured.</p>}
-      <div class="row" style="margin-top:22px"><a class="btn" href="/guides/makra/" data-track="peak_to_guide">See a finished guide</a></div>
+      <div class="row" style="margin-top:22px"><a class="btn" href={guided ? peakUrl(peak) : '/guides/k2/'} data-track="peak_to_guide">{guided ? 'Open the route guide' : 'See a finished guide'}</a></div>
     </div>
     <div>
       <h2>Nearest peaks</h2>
