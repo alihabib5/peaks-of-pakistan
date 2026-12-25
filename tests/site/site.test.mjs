@@ -7,7 +7,9 @@ import { join } from 'node:path';
 const DIST = 'dist', TITLE_MAX = 70, DESC = [25, 165], CLICKS = 3, SHARE_KB = 300;
 assert.ok(existsSync(`${DIST}/index.html`), 'run "npm run build" first');
 
-const files = readdirSync(DIST, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => f.endsWith('.html'));
+// Google Search Console's proof of ownership: a one-line file, not a page. Deleting it ends the verification.
+const GOOGLE = 'google98d75e0bb1b77113.html';
+const files = readdirSync(DIST, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => f.endsWith('.html') && f !== GOOGLE);
 const decode = (s = '') => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const pages = files.map((f) => {
   const html = readFileSync(join(DIST, f), 'utf8');
@@ -109,4 +111,8 @@ test('every tour gives the reason for having no walk, with sources', () => {
   const tours = pages.filter((p) => p.path.startsWith('/tours/'));
   assert.ok(tours.length > 100);
   bad(tours.filter((p) => !/No walk here|No mapped path yet/.test(p.html) || !/>Sources</.test(p.html)).map((p) => p.path));
+});
+
+test('the Google verification file is there, unchanged', () => {
+  assert.equal(readFileSync(join(DIST, GOOGLE), 'utf8').trim(), `google-site-verification: ${GOOGLE}`);
 });
