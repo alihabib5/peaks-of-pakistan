@@ -5,6 +5,7 @@ const PAGES: [path: string, scene: string | null][] = [
   ['/', '#hero'], ['/peaks/', null], ['/guides/', null], ['/about/', null],
   ['/peaks/broad-peak/', '#pstage'], ['/guides/k2/', '#gstage'], ['/guides/makra/', '#gstage'], ['/guides/tilla-jogian/', '#gstage'],
   ['/guides/masherbrum/', '#gstage'], ['/peaks/gasherbrum-i/', '#pstage'], ['/peaks/momhil-sar/', '#pstage'],
+  ['/tours/noshaq/', '#gstage'], ['/tours/sakesar/', '#gstage'],
 ];
 
 for (const [path, scene] of PAGES) test(`${path} opens`, async ({ page }) => {

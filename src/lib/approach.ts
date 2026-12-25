@@ -127,7 +127,7 @@ export function accessOf(id: string): { h: string; p: string[]; plan: { h: strin
   };
   return {
     h: 'No mapped path yet',
-    p: [`We looked for a path towards ${p.n} on the open map. Inside the area of the 3D model above we found none that would help you: nothing at all, or only pieces that are too short, too far away or too high on the ice. We do not draw trails we cannot check.${village}`,
+    p: [`We looked for a path towards ${p.n} on the open map. Inside the area of our 3D model of this peak we found none that would help you: nothing at all, or only pieces that are too short, too far away or too high on the ice. We do not draw trails we cannot check.${village}`,
       ...(p.e > 5500 ? ['The summit is for experienced climbers with a guide, ropes and a plan for bad weather.'] : [])],
     plan: r ? [{ h: 'Getting to the area', t: r.getting }, { h: 'Best time', t: r.best }, { h: 'Permits', t: r.permits }] : [],
     sources: r ? r.sources : [],

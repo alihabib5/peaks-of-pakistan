@@ -169,7 +169,7 @@ export function initMap(el: HTMLElement): PeakMap {
       card.querySelector('b')!.textContent = d.n;
       card.querySelector('span')!.textContent = `${d.e.toLocaleString('en-US')} m, ${d.s}`;
       const a = card.querySelector('a')!;
-      a.textContent = d.f ? 'Walk the route' : 'See it in 3D';
+      a.textContent = d.f ? 'Walk the route' : 'Take the 3D tour';
       a.href = d.u;
       a.setAttribute('aria-label', `${a.textContent}: ${d.n}`);
       // keep the chosen dot clear of its own card

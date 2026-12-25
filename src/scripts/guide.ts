@@ -2,6 +2,7 @@
 import { TERRAIN, BY } from '../lib/peaks';
 import type { Settings, Engine, Tag } from './engine';
 import { openStage } from './stage';
+import { clock, partOfDay } from '../lib/daylight';
 
 const $ = <E extends Element = HTMLElement>(s: string) => document.querySelector(s) as unknown as E;
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -19,6 +20,7 @@ interface GuideData {
   tod: number;
   look?: [number, number, number];
   scale?: number;
+  air?: boolean; // a flight over the land, without a trail
   guess?: number; // km from which the line is an estimate
   stops: { k: number; n: string; e: number; c: [number, number, number, number?] }[];
   peaks?: { id: string; show: [number, number] }[];
@@ -102,14 +104,14 @@ export async function initGuide() {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goStep(+(e.target as HTMLElement).dataset.i!); }
   });
   let playing = 0;
-  const play = $('#play'), bplay = $('#bplay');
+  const play = $('#play'), bplay = $('#bplay'), playText = play.textContent!;
   function stop() {
     if (!playing) return;
     cancelAnimationFrame(playing);
     playing = 0;
-    play.textContent = 'Play the route';
+    play.textContent = playText;
     bplay.innerHTML = PLAY;
-    bplay.setAttribute('aria-label', 'Play the route');
+    bplay.setAttribute('aria-label', playText);
   }
   $('#bprev').onclick = () => goStep(Math.max(0, at() - 1));
   $('#bnext').onclick = () => goStep(Math.min(LAST, at() + 1));
@@ -147,8 +149,11 @@ export async function initGuide() {
   }));
   let tq = 0;
   $<HTMLInputElement>('#tod').oninput = (e) => {
-    settings.tod = +(e.target as HTMLInputElement).value;
-    $('#tlab').textContent = `${Math.floor(settings.tod)}:${String((settings.tod % 1) * 60).padStart(2, '0')}`;
+    const slider = e.target as HTMLInputElement;
+    settings.tod = +slider.value;
+    const now = `${clock(settings.tod)}, ${partOfDay(settings.tod).toLowerCase()}`;
+    $('#tlab').textContent = now;
+    slider.setAttribute('aria-valuetext', now);
     cancelAnimationFrame(tq);
     tq = requestAnimationFrame(() => G?.light());
   };
@@ -158,7 +163,7 @@ export async function initGuide() {
   await openStage(stage, D.model, async ({ createEngine }) => {
     G = createEngine(TERRAIN, BY, settings);
     await G.show('guide', D.model, stage, {
-      guide: { route: RT, km: KM, cams: [D.overview, ...ST.map((s) => s.c)], stops: ST, prog, look: D.look, scale: D.scale, guess: D.guess },
+      guide: { route: RT, km: KM, cams: [D.overview, ...ST.map((s) => s.c)], stops: ST, prog, look: D.look, scale: D.scale, guess: D.guess, air: D.air },
       tags: ST.map((s, i) => ({ label: s.n, html: `<b>${s.n}<span>${fmt(s.e)} m</span></b>`, km: s.k, i, onClick: () => goStep(i + 1) } as Tag))
         .concat((D.peaks ?? []).map(({ id, show }) => ({ label: BY[id].n, html: `<b>${BY[id].n}<span>${fmt(BY[id].e)} m</span></b>`, la: BY[id].la, lo: BY[id].lo, show }))),
     });

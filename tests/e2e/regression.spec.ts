@@ -81,6 +81,34 @@ test('season buttons keep one choice pressed', async ({ page }) => {
   await expect(page.locator('[data-k=season] [aria-pressed=true]')).toHaveText(['Winter']);
 });
 
+test('a tour flies over the peak and says it is not a path', async ({ page }) => {
+  await page.goto('/tours/gasherbrum-i/');
+  await expect(page.locator('#gstage > canvas')).toBeVisible();
+  await expect(page.locator('#s0')).toContainText('not a path you can walk');
+  await expect(page.locator('#play')).toHaveText('Play the tour');
+  await page.locator('#bnext').click();
+  await expect(page.locator('#hs')).toHaveText(/^1 of/);
+  await page.locator('#play').evaluate((b: HTMLElement) => { b.click(); b.click(); }); // play, then stop
+  await expect(page.locator('#play')).toHaveText('Play the tour');
+  await expect(page.getByRole('heading', { name: /No walk here/ })).toHaveCount(1);
+});
+
+test('the time of day runs through all 24 hours', async ({ page }) => {
+  await page.goto('/guides/k2/');
+  await expect(page.locator('#gstage > canvas')).toBeVisible();
+  if ((await page.locator('#scene').getAttribute('open')) === null) await page.locator('#scene summary').click();
+  const slider = page.locator('#tod'), sky = () => page.locator('#gstage').evaluate((el) => (el as HTMLElement).style.background);
+  const day = await sky();
+  await slider.fill('0');
+  await expect(page.locator('#tlab')).toHaveText('00:00, night');
+  await expect.poll(sky).toContain('radial-gradient'); // stars
+  await slider.fill('23.75');
+  await expect(page.locator('#tlab')).toHaveText('23:45, night');
+  await slider.fill('15');
+  await expect(page.locator('#tlab')).toHaveText('15:00, afternoon');
+  await expect.poll(sky).toBe(day);
+});
+
 test('the "Where to next?" cards of a walk get pictures', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

@@ -5,6 +5,7 @@
 import * as T from 'three';
 import type { Peak, TerrainMeta } from '../lib/peaks';
 import { terrain } from './stage';
+import { lightAt } from '../lib/daylight';
 
 export type Mode = 'home' | 'peak' | 'guide';
 export interface Tag { label: string; la?: number; lo?: number; href?: string; html?: string; i?: number; onClick?: () => void; km?: number; show?: [number, number] }
@@ -16,6 +17,7 @@ export interface GuideHooks {
   prog: { k: number; s: number };
   look?: [number, number, number]; // what the opening view looks at
   scale?: number; // size of the trail and marker
+  air?: boolean; // a flight over the land: the line and marker are not drawn
   guess?: number; // km from which the line is an estimate, not a mapped trail
 }
 export interface Settings { season: string; weather: string; tod: number }
@@ -61,6 +63,14 @@ vec3 L=sunC*d*1.75+sky*(.26+.34*n.y)*mix(ao,ao*ao,.5)+sunC*sky*.14*ao*(1.-.5*n.y
 vec3 o=c*L;o*=.82;o=o*(2.51*o+.03)/(o*(2.43*o+.59)+.14);o=pow(clamp(o,0.,1.),vec3(1./2.));
 o=mix(o,fogC,1.-exp(-pow(vd*fog,1.6)));
 vec2 ed=min(vt,1.-vt);float al=smoothstep(.001,.05,min(ed.x,ed.y)+(mid-.5)*.02);gl_FragColor=vec4(o*al,al);}`;
+
+/** Stars for a clear night, as CSS background layers over the top of the sky. */
+function starry(strength: number) {
+  return Array.from({ length: 26 }, (_, i) => {
+    const x = (i * 61.8) % 100, y = (i * 37.3 + 6) % 92, r = i % 5 ? 1 : 1.6;
+    return `radial-gradient(circle at ${x.toFixed(1)}% ${y.toFixed(1)}%,rgba(255,255,255,${((i % 3 ? 0.55 : 0.9) * strength).toFixed(2)}) ${r}px,transparent ${r + 0.6}px) 0 0/520px 42% repeat-x,`;
+  }).join('');
+}
 
 /** Tileable value noise with its gradient: 16 cells a side, 4 points a cell. */
 function noiseTile() {
@@ -202,21 +212,23 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
   const greenOf = (k: string) => (isLow(k) ? (BY[peakOf(k)]?.g === 'South and west' ? 0.35 : 1) : GREEN[peakOf(k)] ?? 0.3);
 
   function light(): [string, string] {
-    const td = mode === 'guide' ? settings.tod : 16.3, a = ((td - 6) / 12) * Math.PI, up = Math.max(0.07, Math.sin(a) * 0.95);
-    U.sun.value.set(Math.cos(a), up, Math.max(0.15, Math.sin(a) * 0.6)).normalize();
-    const w = clamp((up - 0.07) / 0.55, 0, 1), c = (x: string, y: string) => new T.Color(x).lerp(new T.Color(y), w);
-    U.sunC.value.copy(c('#ff9a55', '#fff3df'));
-    U.sky.value.copy(c('#6f87b0', '#a9c6da'));
-    const top = c('#5d7fa6', '#5fa3c4'), hor = c('#ffc496', '#dcebea');
+    const { dir, power, moon, high, night } = lightAt(mode === 'guide' ? settings.tod : 16.3);
+    U.sun.value.set(...dir).normalize();
+    // from low sun to high sun, or from low sun through dusk into night
+    const c = (low: string, day: string, dusk: string, dark: string) => new T.Color(low).lerp(new T.Color(day), high)
+      .lerp(new T.Color(dusk), clamp(night * 2, 0, 1)).lerp(new T.Color(dark), clamp(night * 2 - 1, 0, 1));
+    U.sunC.value.set(moon ? '#a9c0ee' : '#ff9a55').lerp(new T.Color('#fff3df'), high).multiplyScalar(power);
+    U.sky.value.copy(c('#6f87b0', '#a9c6da', '#7b8bb8', '#465b8c'));
+    const top = c('#5d7fa6', '#5fa3c4', '#33456f', '#0a1530'), hor = c('#ffc496', '#dcebea', '#b98a93', '#263858');
     const wx = mode === 'guide' ? settings.weather : 'clear';
     if (wx !== 'clear') {
-      const g = new T.Color(wx === 'haze' ? '#d9d6cc' : '#c3cdd3');
+      const g = new T.Color(wx === 'haze' ? '#d9d6cc' : '#c3cdd3').lerp(new T.Color('#1d2942'), night);
       top.lerp(g, 0.75); hor.lerp(g, 0.85);
       U.sunC.value.multiplyScalar(wx === 'haze' ? 0.75 : 0.4);
     }
     U.fogC.value.setStyle('#' + hor.getHexString(), T.LinearSRGBColorSpace); // already a display colour: the shader mixes haze last
     U.fog.value = mode === 'home' ? 0.03 : wx === 'clear' ? 0.028 : wx === 'haze' ? 0.11 : 0.16;
-    if (host) host.style.background = `linear-gradient(#${top.getHexString()},#${hor.getHexString()} 62%)`;
+    if (host) host.style.background = `${night > 0.5 && wx === 'clear' ? starry((night - 0.5) * 2) : ''}linear-gradient(#${top.getHexString()},#${hor.getHexString()} 62%)`;
     const sea = mode === 'guide' ? settings.season : 'summer', k = cur?.k as string | undefined;
     U.aut.value = sea === 'autumn' ? 1 : sea === 'winter' ? 0.6 : 0;
     U.snow.value = sea === 'winter' ? 2350 : k && isLow(k) ? 4600 : 5050;
@@ -282,6 +294,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     const ring = new T.Mesh(new T.SphereGeometry(0.066 * sc, 20, 14), new T.MeshBasicMaterial({ color: '#fff', depthTest: false, transparent: true }));
     ring.renderOrder = 5;
     ball.add(ring);
+    line.visible = ball.visible = !guide!.air; // a flight must not look like a trail
     cur.gr.add(line, ball);
     const q = new Float32Array(1500 * 3);
     for (let i = 0; i < q.length; i++) q[i] = ((((Math.sin(i * 127.1) * 43758.5) % 1) + 1) % 1 - 0.5) * 6;

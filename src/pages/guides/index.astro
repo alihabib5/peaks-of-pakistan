@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import GuideCard from '../../components/GuideCard.astro';
 import { CARDS, TYPES, groupOf } from '../../lib/guides';
 import { WALK_AREAS } from '../../lib/approach';
-import { BY, WRITTEN, fmt } from '../../lib/peaks';
+import { TOUR_AREAS } from '../../lib/tours';
+import { BY, PEAKS, WRITTEN, fmt } from '../../lib/peaks';
 const [toBig, others] = [TYPES.at(-1)!, TYPES.slice(0, -1)];
 const groups = others.map(([type, h, line]) => ({ h, line, list: CARDS.filter((c) => groupOf(c.type) === type) }));
 const jsonld = {
@@ -12,12 +13,12 @@ const jsonld = {
 };
 ---
 <Base
-  title={`${CARDS.length} route guides in 3D`}
+  title={`${PEAKS.length} mountain guides in 3D`}
   jsonld={jsonld}
-  description={`${CARDS.length} walks and treks in Pakistan to scroll through in 3D, from half-day hikes near Islamabad to K2 base camp, with season, difficulty and how to get there.`}
+  description={`${CARDS.length} walks and treks in Pakistan to scroll through in 3D, from half-day hikes to K2 base camp, and tours from the air of ${PEAKS.length - CARDS.length} more peaks.`}
   nav="guides"
 >
-  <div class="ghead"><div class="wrap"><h1>Route guides</h1><p>{CARDS.length} real paths you can walk in 3D first: {WRITTEN.size} full guides, from a morning in the Galyat to two weeks on the Baltoro, and {CARDS.length - WRITTEN.size} shorter walks towards other peaks.</p></div></div>
+  <div class="ghead"><div class="wrap"><h1>Route guides</h1><p>A guide for each of the {PEAKS.length} peaks: {WRITTEN.size} full route guides, {CARDS.length - WRITTEN.size} shorter walks towards other peaks, and {PEAKS.length - CARDS.length} tours from the air where there is no path we can safely show.</p></div></div>
   <div class="wrap glist">
     {groups.map(({ h, line, list }) => (
       <section><div class="gh"><h2>{h}</h2><p>{line}</p></div><div class:list={['ggrid', { two: list.length % 3 !== 0 }]}>{list.map((card) => <GuideCard card={card} />)}</div></section>
@@ -25,6 +26,10 @@ const jsonld = {
     <section id="towards"><div class="gh"><h2>{toBig[1]}</h2><p>{toBig[2]}</p></div>
       <div class="areas">{WALK_AREAS.map(({ area, months, ids }) => (
         <div><h3>{area}</h3><p>Best in {months}</p><ul>{ids.map((id) => <li><a href={`/guides/${id}/`} data-track="guide_card" data-id={id}>{BY[id].n}<span>{fmt(BY[id].e)} m</span></a></li>)}</ul></div>
+      ))}</div></section>
+    <section id="air"><div class="gh"><h2>Tours from the air</h2><p>Fly over the peaks that have no mapped path, or that lie in closed or unsafe areas. Each tour says why there is no walk.</p></div>
+      <div class="areas">{TOUR_AREAS.map(({ area, list }) => (
+        <div><h3>{area}</h3><ul>{list.map((p) => <li><a href={`/tours/${p.id}/`} data-track="guide_card" data-id={p.id}>{p.n}<span>{fmt(p.e)} m</span></a></li>)}</ul></div>
       ))}</div></section>
   </div>
 </Base>

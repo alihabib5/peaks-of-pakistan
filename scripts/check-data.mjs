@@ -34,6 +34,8 @@ for (const id of [...written, 'k2', 'makra']) if (!listed.includes(id)) errors.p
 for (const id of listed) if (!written.includes(id) && id !== 'k2' && id !== 'makra') errors.push(`WRITTEN lists ${id}, which has no guide`);
 
 const unconfirmed = peaks.filter((p) => terrain[p.id]?.ok === false).map((p) => p.n);
+// Every peak without a walk has a tour from the air (scripts/tours.py)
+const tours = JSON.parse(readFileSync('src/data/tours.json', 'utf8'));
 // Every other peak has either a mapped walk towards it or a reason why not (scripts/approaches.py)
 const load = (f) => JSON.parse(readFileSync(`src/data/${f}.json`, 'utf8'));
 const approaches = load('approaches'), regions = load('regions'), stories = load('stories'), walks = load('walks');
@@ -41,6 +43,7 @@ for (const id of ids) {
   const a = approaches[id];
   if (listed.includes(id) !== !a) errors.push(`${id}: ${a ? 'has a written guide and an entry in approaches.json' : 'is missing from approaches.json; run scripts/approaches.py'}`);
   else if (a && !a.route && !['control', 'afghan', 'permission', 'unmapped'].includes(a.why)) errors.push(`${id}: no walk and no reason`);
+  else if (a && !a.route !== (id in tours)) errors.push(`${id}: tours.json and approaches.json disagree, run scripts/tours.py`);
   else if (a && !!a.route !== walks.includes(id)) errors.push(`${id}: walks.json and approaches.json disagree`);
   if (a?.region && !regions[a.region]) errors.push(`${id}: unknown region ${a.region}`);
 }

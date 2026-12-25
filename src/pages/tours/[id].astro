@@ -1,0 +1,50 @@
+---
+// Tours from the air, for every peak that has no walk under /guides/.
+import Base from '../../layouts/Base.astro';
+import RouteGuide from '../../components/RouteGuide.astro';
+import MoreGuides from '../../components/MoreGuides.astro';
+import { BY, fmt } from '../../lib/peaks';
+import { breadcrumbs } from '../../lib/site';
+import { accessOf, storyOf } from '../../lib/approach';
+import { TOURS, tourOf } from '../../lib/tours';
+
+export function getStaticPaths() {
+  return Object.keys(TOURS).map((id) => ({ params: { id } }));
+}
+const { id } = Astro.params as { id: string };
+const p = BY[id], t = tourOf(id), story = storyOf(id), access = accessOf(id)!;
+const title = `${p.n} from the air`;
+const facts: [string, string][] = [
+  ['Height', `${fmt(p.e)} m${t.sure ? '' : ', listed but not confirmed'}`], ['Range', p.s || p.g], ['Length of the flight', `${t.km.toFixed(1)} km`], ['Walk', 'None. The reason is below'],
+];
+const sources = [...(story.source ? [story.source] : []), ...access.sources];
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Mountain', name: p.n, ...(p.u ? { alternateName: p.u } : {}), description: t.desc,
+      geo: { '@type': 'GeoCoordinates', latitude: p.la, longitude: p.lo, elevation: `${p.e} m` },
+      containedInPlace: { '@type': 'Country', name: 'Pakistan' },
+    },
+    breadcrumbs(Astro.site, [['Route guides', '/guides/'], [title, `/tours/${id}/`]]),
+  ],
+};
+---
+<Base title={`${title}: 3D tour`} description={t.desc} jsonld={jsonld} nav="guides">
+  <RouteGuide
+    title={p.n} urdu={p.u} stops={t.stops} next={[`/peaks/${id}/`, `Turn ${p.n} in 3D`]} intro={t.intro}
+    data={{ model: id, route: t.route, km: t.km, end: t.end, ...t.view, air: true, peaks: t.labels }}
+  />
+  <div class="facts"><div class="wrap"><dl>{facts.map(([h, d]) => <div><dt>{h}</dt><dd>{d}</dd></div>)}</dl></div></div>
+  <div class="story"><div class="wrap"><h2>{story.h}</h2><div>{story.p.map((x) => <p>{x}</p>)}</div></div></div>
+  <div class="wrap body">
+    <div class="full"><h2>{access.h}</h2><p>{access.p[0]}</p>
+      <p style="margin-top:12px"><a href={`/peaks/${id}/`}>{access.plan.length ? 'How to reach the area, and more about this peak' : 'More about this peak'}</a></p></div>
+    <div class="full"><h2>The flight, stop by stop</h2><ol class="stops">{t.stops.map((s) => <li><h3>{s.n}</h3><em>{fmt(s.e)} m</em><p>{s.t}</p></li>)}</ol></div>
+    <div class="full"><h2>Sources</h2><ul>
+      <li>Terrain: open elevation data, listed on the <a href="/about/">About page</a>. All heights, slopes and distances of the flight are measured from it.</li>
+      {sources.map((s) => <li>{s.what}: <a href={s.url}>{s.who}</a>.</li>)}
+      <li>This 3D view is an illustration. Do not navigate with it.</li></ul></div>
+  </div>
+  <MoreGuides id={id} title="Walks you can do" />
+</Base>

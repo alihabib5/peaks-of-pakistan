@@ -27,14 +27,14 @@ const ok = (id: string) => TERRAIN[id]?.ok !== false;
           <li data-id={p.id} data-g={p.g} data-e={p.e} data-n={`${norm(p.n)} ${norm(p.u)} ${norm(p.a)}`}>
             <a href={peakUrl(p)} data-id={p.id} data-name={p.n} data-track="directory_peak">
               <b>{p.n}</b><em>{fmt(p.e)} m</em><small>{p.s || p.g}</small>
-              <small class="g">{WRITTEN.has(p.id) ? 'Full guide' : GUIDES.has(p.id) ? '3D walk' : ok(p.id) ? '3D model' : '3D, height unconfirmed'}</small>
+              <small class="g">{WRITTEN.has(p.id) ? 'Full guide' : GUIDES.has(p.id) ? '3D walk' : ok(p.id) ? '3D tour' : '3D tour, height unconfirmed'}</small>
             </a>
           </li>
         ))}
       </ul>
     </div>
   </div>
-  <p class="fine" style="margin-top:16px">Peak list from Wikidata and Wikipedia. Every peak opens in 3D{map && '; orange dots have a walk in 3D'}.</p>
+  <p class="fine" style="margin-top:16px">Peak list from Wikidata and Wikipedia. Every peak has a guide in 3D{map && '; orange dots have a walk in 3D'}.</p>
 </div></div>
 
 <script>

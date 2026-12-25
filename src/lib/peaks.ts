@@ -36,9 +36,10 @@ export const WRITTEN = new Set(['makra', 'k2', 'nanga', 'miranjani', 'mushkpuri'
 // Every peak with a page under /guides/: the ones above, and the mapped walks towards other peaks (scripts/approaches.py)
 export const GUIDES = new Set([...WRITTEN, ...walks]);
 
+/** The guide of a peak: its walk, or its tour from the air when there is no walk. */
 export const peakUrl = (p: Peak | string) => {
   const id = typeof p === 'string' ? p : p.id;
-  return GUIDES.has(id) ? `/guides/${id}/` : `/peaks/${id}/`;
+  return GUIDES.has(id) ? `/guides/${id}/` : `/tours/${id}/`;
 };
 
 export const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
