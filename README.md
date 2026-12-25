@@ -56,6 +56,8 @@ The Vercel Hobby plan is for non-commercial use. The A/B event receiver in `func
 | `src/data/makra.ts` | Makra Peak stops and texts |
 | `src/data/k2.ts`, `k2-route.json` | K2 base camp stops, texts and camera positions; the trail |
 | `src/components/RouteGuide.astro` | The 3D walk shared by every route guide |
+| `scripts/map.py` | Draws the relief behind the interactive map (`public/map/`). Its two boxes must match `src/data/map.ts` |
+| `src/components/PeakMap.astro`, `src/scripts/map.ts` | The interactive map: drag, pinch, zoom, range filter and peak cards. Used on the home page and on All peaks |
 | `src/scripts/engine.ts` | The shared 3D engine (terrain, lighting, shadows, route, labels, card stills) |
 | `src/scripts/*.ts` | Page scripts: home, directory, peak, guide |
 | `src/styles/global.css` | All styles; colours and fonts are tokens at the top |

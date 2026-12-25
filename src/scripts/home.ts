@@ -2,8 +2,18 @@
 import { TERRAIN, BY, peakUrl } from '../lib/peaks';
 import { HOME_TAGS } from '../data/guides';
 import { relief } from './relief';
+import { initMap } from './map';
+
+function initRanges() {
+  const el = document.querySelector<HTMLElement>('#map .pmap')!, map = initMap(el);
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('#map .chips button')];
+  const press = (g: string) => chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.g === g)));
+  chips.forEach((c) => c.addEventListener('click', () => { press(c.dataset.g!); map.range(c.dataset.g!); }));
+  el.addEventListener('map:all', () => { press(''); map.only(null); });
+}
 
 export async function initHome() {
+  initRanges();
   const hero = document.getElementById('hero')!;
   const cards = [...document.querySelectorAll<HTMLCanvasElement>('#fgrid canvas')];
   let draw: (c: HTMLCanvasElement) => Promise<void> = (c) => relief(c, TERRAIN, BY);
@@ -17,9 +27,11 @@ export async function initHome() {
       // one card at a time, after the engine is up
       chain = chain.then(() => booted).then(() => draw(c)).catch(() => relief(c, TERRAIN, BY).catch(() => {}));
     }
-  }, { rootMargin: '300px' });
+  }, { rootMargin: '300px', scrollMargin: '300px' } as IntersectionObserverInit);
   cards.forEach((c) => io.observe(c));
 
+  // The map is the first screen: let it load before building the 3D view below it.
+  if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
   try {
     const { createEngine, canWebGL, noWebGL } = await import('./engine');
     if (!canWebGL()) { noWebGL(hero); ready!(); return; }

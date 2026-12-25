@@ -40,7 +40,8 @@ const cur = (k: string) => (nav === k ? 'page' : undefined);
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header><div class="wrap"><a class="brand" href="/">Peaks of Pakistan</a>
-    <nav class="row" style="gap:28px" aria-label="Main">
+    <button type="button" class="menu" popovertarget="nav">Menu</button>
+    <nav id="nav" popover aria-label="Main">
       <a href="/peaks/" aria-current={cur('peaks')}>All peaks</a>
       <a href="/guides/k2/" aria-current={cur('k2')}>K2 guide</a>
       <a href="/guides/makra/" aria-current={cur('makra')}>Makra guide</a>

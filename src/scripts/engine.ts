@@ -326,7 +326,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     cam.fov = w < h ? 50 : 38;
     const wide = w > 900;
     if (mode === 'guide') cam.setViewOffset(w, h, wide ? -w * 0.15 : 0, wide ? h * 0.06 : h * 0.1, w, h);
-    else if (mode === 'home') cam.setViewOffset(w, h, wide ? -w * 0.16 : 0, wide ? -h * 0.2 : -h * 0.12, w, h);
+    else if (mode === 'home') cam.setViewOffset(w, h, wide ? -w * 0.16 : 0, wide ? -h * 0.2 : h * 0.035, w, h);
     else cam.setViewOffset(w, h, wide ? -w * 0.08 : 0, -h * 0.06, w, h);
     cam.updateProjectionMatrix();
     dirty = true;
