@@ -1,0 +1,152 @@
+{
+ "title": "Rakaposhi base camp",
+ "route": "Minapin to Hapakun and base camp",
+ "type": "Base camp trek",
+ "summit": false,
+ "ends": "Rakaposhi base camp",
+ "intro": "Two days from an orchard village to a ridge above a river of ice, with the great white wall of Rakaposhi in front of you.",
+ "desc": "Walk the Rakaposhi base camp trek from Minapin to Hapakun and Tagaphari in 3D, with heights, distances, walking times, best months and safety notes.",
+ "time": "2 to 3 days",
+ "months": "Mid-May to September",
+ "level": "Moderate",
+ "town": "Minapin, Nagar",
+ "view": {
+  "overview": [
+   62,
+   13,
+   5.46
+  ],
+  "look": [
+   -0.73,
+   1.88,
+   -1.48
+  ],
+  "scale": 0.75
+ },
+ "peaks": [
+  [
+   "rakaposhi",
+   0,
+   6
+  ]
+ ],
+ "stops": [
+  {
+   "k": 0,
+   "n": "Minapin",
+   "t": "A quiet village of orchards just off the Karakoram Highway. The walk starts from the road, past the bridge and the power station.",
+   "c": [
+    17,
+    1.64,
+    0.57,
+    0.26
+   ]
+  },
+  {
+   "k": 4.4,
+   "n": "Bangdas",
+   "t": "Summer huts on the slope beside the Minapin Glacier. You have already climbed about 650 m.",
+   "c": [
+    12,
+    4.37,
+    0.35,
+    0.66
+   ]
+  },
+  {
+   "k": 6.05,
+   "n": "Hapakun",
+   "t": "A green camp in the pines at about 2,920 m, with a stream. Most people sleep here on the first night.",
+   "c": [
+    37,
+    5.46,
+    1.48,
+    0.85
+   ]
+  },
+  {
+   "k": 8.35,
+   "n": "The ridge",
+   "t": "Out of the trees and suddenly there it is: the glacier far below, and Diran and Rakaposhi above. The ground drops away steeply, so stay back from the edge.",
+   "c": [
+    43,
+    4.37,
+    0.61,
+    0.66
+   ]
+  },
+  {
+   "k": 8.87,
+   "n": "Tagaphari, base camp",
+   "t": "A meadow at about 3,450 m beside the ice. There are often tents to rent in summer. The summit is more than 4,300 m above you.",
+   "c": [
+    37,
+    3.5,
+    0.28,
+    0.53
+   ]
+  }
+ ],
+ "story": {
+  "h": "A wall you can see from the road",
+  "p": [
+   "Rakaposhi’s summit stands at 7,788 m, and you can look straight up at it from the Karakoram Highway. Few mountains on Earth show so much of themselves from a roadside.",
+   "The name is often said to mean “snow covered”. The base camp trek takes you to the side most people never see, where the Minapin Glacier tumbles down between Rakaposhi and Diran."
+  ]
+ },
+ "travel": [
+  {
+   "h": "Getting there",
+   "t": "Minapin is about 70 km from Gilgit, 2 km off the Karakoram Highway. The village has guesthouses."
+  },
+  {
+   "h": "Best time",
+   "t": "Mid-May to September. June to September is the most reliable. Snow can stay on the upper path early in the season."
+  },
+  {
+   "h": "How hard it is",
+   "t": "Steep but not technical. Allow four to five hours to Hapakun and three to four more to base camp. Fit hikers have done it in one long day."
+  },
+  {
+   "h": "Permits",
+   "t": "None of the guides we read mention a permit for this trek. In general, treks in open areas do not need one. Ask your guesthouse in Minapin."
+  }
+ ],
+ "safety": [
+  "Do not walk on the glacier without a guide. The crossing to Diran base camp has crevasses about 30 m deep.",
+  "Keep back from the ridge edge, which breaks away in places.",
+  "Going from Minapin to base camp is about 1,450 m of climbing. Sleep at Hapakun if you are not used to the height.",
+  "If you try it in a day, set a fixed time to turn back."
+ ],
+ "qa": [
+  {
+   "q": "Do I need a guide?",
+   "a": "The path to base camp is clear for most of the way, and many people walk it alone. For Diran and the glacier you need one."
+  },
+  {
+   "q": "Can I do it in one day?",
+   "a": "Yes, if you are very fit and start early. One of our sources did it that way. Two days are far more enjoyable."
+  },
+  {
+   "q": "Is there food on the way?",
+   "a": "There are summer camps at Hapakun and base camp. Do not depend on them outside June to September."
+  }
+ ],
+ "sources": [
+  {
+   "what": "Route, times and season",
+   "url": "https://againstthecompass.com/en/rakaposhi-base-camp/",
+   "who": "Against the Compass"
+  },
+  {
+   "what": "One-day trip and ridge",
+   "url": "https://www.bucketlistly.blog/posts/rakaposhi-base-camp-hiking-pakistan-guide",
+   "who": "BucketListly"
+  },
+  {
+   "what": "Trekking rules",
+   "url": "https://saltorosummits.com/trekking-rules-and-regulations-in-pakistan/",
+   "who": "Saltoro Summits"
+  }
+ ]
+}

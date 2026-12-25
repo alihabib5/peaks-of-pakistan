@@ -1,13 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { BY, fmt } from '../../lib/peaks';
+import { breadcrumbs } from '../../lib/site';
 import RouteGuide from '../../components/RouteGuide.astro';
+import MoreGuides from '../../components/MoreGuides.astro';
 import { STOPS, KM, ROUTE, SUMMIT, START_E, GAIN, TRAILHEAD } from '../../data/makra';
 
 const p = BY.makra;
 const facts: [string, string][] = [
   ['Summit', `${fmt(SUMMIT)} m`], ['Start', `Shogran, ${fmt(START_E)} m`], ['Net gain', `${fmt(GAIN)} m`], ['One way', `${KM.toFixed(1)} km`],
-  ['Range', 'Himalaya'], ['Coordinates', '34.57° N, 73.50° E'], ['Difficulty', 'To confirm'], ['Best season', 'To confirm'],
+  ['Range', 'Himalaya'], ['Coordinates', '34.57° N, 73.50° E'], ['Difficulty', 'Moderate'], ['Best months', 'May to September'],
 ];
 const jsonld = {
   '@context': 'https://schema.org',
@@ -18,6 +20,7 @@ const jsonld = {
       geo: { '@type': 'GeoCoordinates', latitude: 34.57, longitude: 73.5, elevation: '3885 m' },
       containedInPlace: { '@type': 'Country', name: 'Pakistan' },
     },
+    breadcrumbs(Astro.site, [['Route guides', '/guides/'], ['Makra Peak', '/guides/makra/']]),
     {
       '@type': 'FAQPage',
       mainEntity: [
@@ -29,20 +32,27 @@ const jsonld = {
 };
 ---
 <Base
-  title="Makra Peak route guide in 3D: Shogran to 3,885 m | Peaks of Pakistan"
+  title="Makra Peak route guide in 3D: Shogran to 3,885 m"
+  image="makra"
+  imageAlt="Makra Peak in 3D"
   description="Walk the Makra Peak route above the Kaghan Valley in 3D, stop by stop: from Shogran along the ridge to the 3,885 m summit, with heights, distances and safety notes."
   ogTitle="Makra Peak in 3D: Shogran to 3,885 m"
   jsonld={jsonld}
-  nav="makra"
+  nav="guides"
 >
   <RouteGuide
-    title="Makra Peak" urdu={p.u!} stops={STOPS} next={['/peaks/miranjani/', 'See Miranjani next']}
+    title="Makra Peak" urdu={p.u!} stops={STOPS} next={['/peaks/makra/', 'Turn Makra in 3D']}
     intro="A ridge walk above the Kaghan Valley, from Shogran to 3,885 m. Scroll to walk it."
     data={{ model: 'makra', route: ROUTE, km: KM, end: SUMMIT, overview: [-32, 10.5, 5.2] }}
   />
   <div class="facts"><div class="wrap"><dl>{facts.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div></div>
   <div class="wrap body">
     <div class="full"><h2>The route, stop by stop</h2><ol class="stops">{STOPS.map((s) => <li><h3>{s.n}</h3><em>{fmt(s.e)} m</em><p>{s.t}</p></li>)}</ol></div>
+    <div class="full"><h2>Plan your trip</h2><dl class="plan">
+      <div><dt>Getting there</dt><dd>From Balakot take the Kaghan road to Kiwai, then the 7 km side road up to Shogran, which has hotels.</dd></div>
+      <div><dt>Best time</dt><dd>May to September. Jeeps run to the Siri and Paye meadows from about May to November. After that there is deep snow.</dd></div>
+      <div><dt>How hard it is</dt><dd>Moderate, with no climbing skill needed. Many people take a jeep to Paye and walk from there, which shortens the day.</dd></div>
+      <div><dt>Permits</dt><dd>We found no permit rule for this walk. Ask your hotel in Shogran before you set out.</dd></div></dl></div>
     <div><h2>Before you go</h2><ul>
       <li>Hikers have died on Makra in storms and thick fog. Turn back if the weather closes in.</li>
       <li>Start early and leave time to walk back the same way.</li>
@@ -51,11 +61,13 @@ const jsonld = {
     <div><h2>Questions</h2>
       <details class="q" open><summary>How long is the walk?</summary><p>The mapped route is {KM.toFixed(1)} km one way from Shogran. A road track covers the first {TRAILHEAD.toFixed(1)} km.</p></details>
       <details class="q"><summary>How long does the climb take?</summary><p>Wikipedia gives about four hours to the top from Payee, on the meadows above Shogran.</p></details>
-      <details class="q"><summary>Do I need a permit?</summary><p>Not yet confirmed. Ask the Kaghan Valley tourism office or your hotel in Shogran before you set out.</p></details></div>
+      <details class="q"><summary>Do I need a permit?</summary><p>We found no permit rule for this walk. Ask your hotel in Shogran before you set out.</p></details></div>
     <div><h2>Sources</h2><ul>
       <li>Trail: mapped by <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, traced onto the terrain.</li>
       <li>Terrain: Mapzen terrain tiles, a 30 m grid from SRTM data.</li>
       <li>Walking time: <a href="https://en.wikipedia.org/wiki/Makra_Peak">Makra Peak on Wikipedia</a>.</li>
+      <li>Season, difficulty and jeeps: <a href="https://salampak.com/makrapeak.html">Salam Pakistan</a>.</li>
       <li>Altitude advice: <a href="https://www.nhs.uk/conditions/altitude-sickness/">NHS guidance on altitude sickness</a>.</li></ul></div>
   </div>
+  <MoreGuides id="makra" />
 </Base>

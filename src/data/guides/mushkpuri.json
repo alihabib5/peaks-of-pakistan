@@ -1,0 +1,152 @@
+{
+ "title": "Mushkpuri",
+ "route": "Nathia Gali to the summit",
+ "type": "Day hike",
+ "summit": true,
+ "ends": "Summit",
+ "intro": "The gentlest big view in the Galyat: a shady forest trail from Nathia Gali to a wide green top at 2,800 m.",
+ "desc": "Walk the Mushkpuri trail from Nathia Gali to the 2,800 m top in 3D, with every stop, walking times, the shorter Dunga Gali path and safety notes.",
+ "time": "Half a day",
+ "months": "August and September",
+ "level": "Easy to moderate",
+ "town": "Nathia Gali",
+ "view": {
+  "overview": [
+   -77,
+   6,
+   2.52
+  ],
+  "look": [
+   0.08,
+   1.46,
+   0.98
+  ],
+  "scale": 0.9
+ },
+ "peaks": [
+  [
+   "mushkpuri",
+   0,
+   4.2
+  ],
+  [
+   "miranjani",
+   4.3,
+   6
+  ]
+ ],
+ "stops": [
+  {
+   "k": 0,
+   "n": "Nathia Gali",
+   "t": "The trail starts on the edge of town and goes straight into the trees.",
+   "c": [
+    -77,
+    2.16,
+    0.76,
+    0.35
+   ]
+  },
+  {
+   "k": 0.78,
+   "n": "Visitor centre",
+   "t": "The Ayubia National Park visitor centre has a tea stall. Last easy place to ask about the weather and the path.",
+   "c": [
+    -83,
+    2.16,
+    0.76,
+    0.35
+   ]
+  },
+  {
+   "k": 2.1,
+   "n": "The long forest slope",
+   "t": "Steady and shady, never very steep. This side of the hill is known for its even gradient.",
+   "c": [
+    -80,
+    2.16,
+    0.76,
+    0.35
+   ]
+  },
+  {
+   "k": 3.45,
+   "n": "Dunga Gali junction",
+   "t": "The shorter, steeper path from Dunga Gali comes up to join you. The top is only a few minutes away.",
+   "c": [
+    -120,
+    2.4,
+    1.0,
+    0.24
+   ]
+  },
+  {
+   "k": 3.79,
+   "n": "Mushkpuri top",
+   "t": "A broad grassy summit, good for a picnic. Look north for Miranjani, the only hill in the Galyat that stands higher.",
+   "c": [
+    -195,
+    2.8,
+    1.1,
+    0.1
+   ]
+  }
+ ],
+ "story": {
+  "h": "Two ways up one hill",
+  "p": [
+   "Mushkpuri is the second highest hill in the Galyat, after Miranjani. It has two well-known paths. The one from Nathia Gali is long and steady. The one from Dunga Gali is about 2.2 km and steeper.",
+   "If you have two cars or a driver, go up one side and down the other. You see twice as much forest and finish in a different town."
+  ]
+ },
+ "travel": [
+  {
+   "h": "Getting there",
+   "t": "Nathia Gali and Dunga Gali are neighbours on the same hill road, about 90 km north of Islamabad. Both have hotels."
+  },
+  {
+   "h": "Best time",
+   "t": "August and September are the usual advice for the Galyat hills. The path gets muddy in the rains, and there is snow in winter."
+  },
+  {
+   "h": "How hard it is",
+   "t": "About 3.8 km up from Nathia Gali with roughly 350 m of climbing. Guides give one and a half to three hours. Families often choose Dunga Gali."
+  },
+  {
+   "h": "Permits and fees",
+   "t": "We found no permit rule for this walk. There may be a small national park entry fee. Ask at the visitor centre."
+  }
+ ],
+ "safety": [
+  "It is colder and windier on top than in town. Take a warm layer, even in summer.",
+  "Wear shoes with grip. The forest path is slippery after rain.",
+  "This is a national park. Take all your rubbish home.",
+  "In winter, go with someone who knows the path under the snow."
+ ],
+ "qa": [
+  {
+   "q": "Which side is easier?",
+   "a": "Nathia Gali is longer but steadier. Dunga Gali is shorter and steeper."
+  },
+  {
+   "q": "Can children do it?",
+   "a": "Many families walk it. Go slowly, carry water and start in the morning."
+  },
+  {
+   "q": "Is this the Pipeline Track?",
+   "a": "No. The Pipeline Track is the flat forest walk between Dunga Gali and Ayubia. It passes below Mushkpuri."
+  }
+ ],
+ "sources": [
+  {
+   "what": "Both routes",
+   "url": "https://en.wikipedia.org/wiki/Mushkpuri_Top",
+   "who": "Wikipedia"
+  },
+  {
+   "what": "Hiking notes",
+   "url": "https://visitsilkroad.org/destination/hiking-mukshpuri-peak/",
+   "who": "Visit Silk Road"
+  }
+ ]
+}

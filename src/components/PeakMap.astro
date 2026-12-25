@@ -1,10 +1,10 @@
 ---
 // Interactive map: drag, pinch or use the buttons; tap a dot for its card. Behaviour is in scripts/map.ts.
-import { PEAKS, GUIDES, peakUrl } from '../lib/peaks';
+import { PEAKS, GUIDES, WRITTEN, peakUrl } from '../lib/peaks';
 import { FEATURED } from '../data/guides';
 import { NORTH, CW, CH, CITIES, mx, my } from '../data/map';
 
-const rank = (id: string, e: number) => (GUIDES.has(id) ? 200 : FEATURED.includes(id) ? 100 : 0) + e / 1000;
+const rank = (id: string, e: number) => (WRITTEN.has(id) ? 200 : FEATURED.includes(id) ? 100 : 0) + e / 1000;
 const data = {
   w: CW, h: +CH.toFixed(1),
   cities: CITIES.map(([n, la, lo, k]) => ({ n, x: mx(lo), y: my(la), k })),
@@ -18,7 +18,7 @@ const north = [mx(NORTH[0]), my(NORTH[3]), mx(NORTH[2]) - mx(NORTH[0]), my(NORTH
 ---
 <div class="pmap" tabindex="0" role="group" aria-label={`Map of ${PEAKS.length} peaks. Arrow keys move it, plus and minus zoom. Every peak is also in the list on the All peaks page.`}>
   <div class="world" style={`width:${CW}px;height:${CH.toFixed(1)}px`}>
-    <img src="/map/pakistan.webp" width={CW} height={Math.round(CH)} alt="" fetchpriority="high" decoding="async" draggable="false" />
+    <img class="base" src="/map/pakistan.webp" srcset="/map/pakistan-small.webp 900w, /map/pakistan.webp 2000w" sizes="(max-width:700px) 300px, 1600px" width={CW} height={Math.round(CH)} alt="" fetchpriority="high" decoding="async" draggable="false" />
     <img class="north" data-src="/map/north.webp" alt="" decoding="async" draggable="false" hidden
       style={`left:${pc(north[0], CW)};top:${pc(north[1], CH)};width:${pc(north[2], CW)};height:${pc(north[3], CH)}`} />
   </div>

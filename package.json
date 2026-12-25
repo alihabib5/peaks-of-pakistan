@@ -7,15 +7,26 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "node scripts/check-data.mjs"
+    "check": "node scripts/check-data.mjs",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "og": "node scripts/og.mjs",
+    "test:site": "node --test \"tests/site/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "test:slow": "playwright test --project=slow-network"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/noto-nastaliq-urdu": "^5.3.1",
     "astro": "^7.5.2",
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@types/three": "^0.188.0",
+    "sharp": "^0.35.6",
     "typescript": "^5.9.0"
   },
   "engines": {

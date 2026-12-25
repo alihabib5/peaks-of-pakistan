@@ -4,6 +4,7 @@
 // resolution of the elevation data, and the shader adds rock, scree, snow and forest on top.
 import * as T from 'three';
 import type { Peak, TerrainMeta } from '../lib/peaks';
+import { terrain } from './stage';
 
 export type Mode = 'home' | 'peak' | 'guide';
 export interface Tag { label: string; la?: number; lo?: number; href?: string; html?: string; i?: number; onClick?: () => void; km?: number; show?: [number, number] }
@@ -15,6 +16,7 @@ export interface GuideHooks {
   prog: { k: number; s: number };
   look?: [number, number, number]; // what the opening view looks at
   scale?: number; // size of the trail and marker
+  guess?: number; // km from which the line is an estimate, not a mapped trail
 }
 export interface Settings { season: string; weather: string; tod: number }
 
@@ -103,12 +105,12 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
   let cur: any = null, ctl: any = null, host: HTMLElement | null = null, dirty = true, mode: Mode | '' = '';
   let snowP: any = null, tags: { el: HTMLElement; p: T.Vector3; i?: number; show?: [number, number] }[] = [];
   let guide: GuideHooks | null = null, line: any = null, ball: any = null, curve: any = null;
+  let onCurve: (km: number) => number; // place along the curve, 0 to 1, for a distance along the route
   const cache: Record<string, Promise<Heights>> = {};
 
   function img(k: string): Promise<Heights> {
     return (cache[k] ??= (async () => {
-      const blob = await (await fetch(`/terrain/${k}.webp`)).blob();
-      const i = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+      const i = await createImageBitmap(await terrain(k), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
       const c = document.createElement('canvas');
       c.width = i.width; c.height = i.height;
       const x = c.getContext('2d', { willReadFrequently: true })!;
@@ -193,7 +195,11 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     U.uvT.value.set(6 + m.sx / 2, m.dz / 2 + m.sz / 2, 1 / (m.W * m.sx), 1 / (m.H * m.sz));
   }
 
-  const isLow = (k: string) => LOW.includes(k) || (BY[k]?.e ?? 9e9) < 4300;
+  const peakOf = (k: string) => k.replace(/-trek$/, ''); // a trek model belongs to its peak
+  const isLow = (k: string) => LOW.includes(peakOf(k)) || (BY[peakOf(k)]?.e ?? 9e9) < 4300;
+  // how much grass and forest shows; the Baltoro is bare rubble and ice
+  const GREEN: Record<string, number> = { nanga: 0.6, k2: 0.08, rakaposhi: 0.6, tirich: 0.12, 'mingli-sar': 0.2 };
+  const greenOf = (k: string) => (isLow(k) ? (BY[peakOf(k)]?.g === 'South and west' ? 0.35 : 1) : GREEN[peakOf(k)] ?? 0.3);
 
   function light(): [string, string] {
     const td = mode === 'guide' ? settings.tod : 16.3, a = ((td - 6) / 12) * Math.PI, up = Math.max(0.07, Math.sin(a) * 0.95);
@@ -214,7 +220,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     const sea = mode === 'guide' ? settings.season : 'summer', k = cur?.k as string | undefined;
     U.aut.value = sea === 'autumn' ? 1 : sea === 'winter' ? 0.6 : 0;
     U.snow.value = sea === 'winter' ? 2350 : k && isLow(k) ? 4600 : 5050;
-    U.green.value = !k ? 1 : isLow(k) ? (BY[k]?.g === 'South and west' ? 0.35 : 1) : k.startsWith('nanga') ? 0.6 : k.startsWith('k2') ? 0.08 : 0.3; // the Baltoro is bare rubble and ice
+    U.green.value = k ? greenOf(k) : 1;
     if (snowP) snowP.visible = wx === 'snow';
     shade();
     dirty = true;
@@ -252,15 +258,23 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
 
   function addRoute() {
     const RT = guide!.route, sc = guide!.scale ?? 1;
-    const pts = RT.filter((_, i) => i % 2 === 0 || i === RT.length - 1).map((r) => {
+    const rows = RT.filter((_, i) => i % 2 === 0 || i === RT.length - 1);
+    const pts = rows.map((r) => {
       const x = -6 + r[1] * cur.sx, z = -cur.dz / 2 + r[0] * cur.sz;
       return new T.Vector3(x, cur.Y(x, z) + 0.018 * sc, z);
     });
     curve = new T.CatmullRomCurve3(pts, false, 'centripetal');
+    // The curve is measured along the slope, the route in flat km: look up one from the other.
+    const per = 8, lens = (curve.arcLengthDivisions = (pts.length - 1) * per, curve.getLengths()), all = lens[lens.length - 1];
+    onCurve = (k) => {
+      const i = Math.min(Math.max(rows.findIndex((r) => r[3] >= k), 1), rows.length - 1), a = rows[i - 1][3], b = rows[i][3];
+      return mix(lens[(i - 1) * per], lens[i * per], clamp((k - a) / (b - a), 0, 1)) / all;
+    };
     const m = new T.ShaderMaterial({
-      uniforms: { p: U.pi },
+      uniforms: { p: U.pi, g: { value: guide!.guess ? onCurve(guide!.guess) : 2 }, n: { value: guide!.km / (0.03 * cur.km * sc) } },
       vertexShader: 'varying float u;void main(){u=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z-=.0012*gl_Position.w;}',
-      fragmentShader: 'varying float u;uniform float p;void main(){gl_FragColor=vec4(u<=p?vec3(1.,.42,.05):vec3(1.),1.);}',
+      // past g the line is an estimate, drawn as dashes
+      fragmentShader: 'varying float u;uniform float p,g,n;void main(){if(u>g&&fract((u-g)*n)>.55)discard;gl_FragColor=vec4(u<=p?vec3(1.,.42,.05):vec3(1.),1.);}',
     });
     line = new T.Mesh(new T.TubeGeometry(curve, Math.max(700, RT.length * 2), 0.013 * sc, 6), m);
     ball = new T.Mesh(new T.SphereGeometry(0.05 * sc, 20, 14), new T.MeshBasicMaterial({ color: '#ff7a1a', depthTest: false, transparent: true }));
@@ -280,10 +294,10 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
   const tmp = new T.Vector3(), want = new T.Vector3(), look = new T.Vector3(), lookW = new T.Vector3();
   let snap = true;
   function guideCam() {
-    const { prog, km, cams, look: L = [0, 0.9, 0.3], scale: sc = 1 } = guide!;
-    const s = prog.s, i = Math.floor(s), f = s - i, pt = curve.getPointAt(clamp(prog.k / km, 0, 1), tmp);
+    const { prog, cams, look: L = [0, 0.9, 0.3], scale: sc = 1 } = guide!;
+    const s = prog.s, i = Math.floor(s), f = s - i, u = onCurve(prog.k), pt = curve.getPointAt(u, tmp);
     ball.position.copy(pt);
-    U.pi.value = clamp(prog.k / km, 0, 1);
+    U.pi.value = u;
     const a = cams[i], b = cams[Math.min(i + 1, cams.length - 1)];
     const A = (mix(a[0], b[0], f) * Math.PI) / 180, d = mix(a[1], b[1], f), h = mix(a[2], b[2], f), o = clamp(1 - s, 0, 1);
     lookW.set(mix(pt.x, L[0], o), mix(pt.y + 0.12 * sc, L[1], o), mix(pt.z, L[2], o));
@@ -301,18 +315,19 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
       if (t.onClick) { (el as HTMLButtonElement).type = 'button'; el.onclick = t.onClick; }
       el.innerHTML = `${t.html ?? `<b>${t.label}</b>`}<i></i>`;
       host!.append(el);
-      const p = t.km != null && curve ? curve.getPointAt(clamp(t.km / guide!.km, 0, 1)).clone() : cur.ll(t.la!, t.lo!);
+      const p = t.km != null && curve ? curve.getPointAt(onCurve(t.km)).clone() : cur.ll(t.la!, t.lo!);
       return { el, p, i: t.i, show: t.show };
     });
   }
 
   function placeTags() {
     const w = host!.clientWidth, h = host!.clientHeight, s = guide?.prog.s ?? 0;
+    const panel = guide && w <= 900 ? 120 : 0; // on phones and tablets the height chart covers the top of a guide
     for (const t of tags) {
       tmp.copy(t.p).project(cam);
       const x = ((tmp.x + 1) / 2) * w, y = ((1 - tmp.y) / 2) * h;
       t.el.style.transform = `translate(${x - t.el.offsetWidth / 2}px,${y - t.el.offsetHeight}px)`;
-      t.el.style.visibility = tmp.z > 1 || x < 30 || x > w - 30 || y < 44 || (t.i != null && Math.abs(t.i + 1 - s) > 1.6) || (t.show && (s < t.show[0] || s > t.show[1])) ? 'hidden' : '';
+      t.el.style.visibility = tmp.z > 1 || x < 30 || x > w - 30 || y < (panel ? panel + t.el.offsetHeight : 44) || (t.i != null && Math.abs(t.i + 1 - s) > 1.6) || (t.show && (s < t.show[0] || s > t.show[1])) ? 'hidden' : '';
       if (t.i != null) t.el.classList.toggle('on', Math.round(s) === t.i + 1);
     }
   }
@@ -338,9 +353,6 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
 
   /** Mount a terrain model into a stage element. */
   async function show(m: Mode, k: string, el: HTMLElement, opt: { focus?: { la: number; lo: number }; tags?: Tag[]; guide?: GuideHooks; look?: { la: number; lo: number } } = {}) {
-    const l = document.createElement('div');
-    l.className = 'load'; l.textContent = 'Loading terrain';
-    el.append(l);
     const g = await img(k);
     ready = false;
     mode = m; key = k; host = el; guide = opt.guide ?? null;
@@ -348,7 +360,6 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     use(cur);
     S.add(cur.gr);
     host.prepend(cv);
-    l.remove();
     io.observe(host);
     snap = true;
     if (m === 'guide') addRoute();
@@ -464,17 +475,3 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
 }
 
 export type Engine = ReturnType<typeof createEngine>;
-
-/** WebGL available? */
-export function canWebGL() {
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
-
-export function noWebGL(stage: Element) {
-  stage.insertAdjacentHTML('beforeend', '<div class="load">3D is not available on this device. The written guide still works.</div>');
-}

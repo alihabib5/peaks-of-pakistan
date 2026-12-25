@@ -1,7 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { PEAKS, TERRAIN, GUIDES, peakUrl, fmt, nearest, coords, type Peak } from '../../lib/peaks';
-import { PLANNED_IDS, NOTES, TRIP } from '../../data/guides';
+import { CARD_BY } from '../../lib/guides';
+import { accessOf, storyOf } from '../../lib/approach';
+import { breadcrumbs } from '../../lib/site';
 import Urdu from '../../components/Urdu.astro';
 
 export function getStaticPaths() {
@@ -11,15 +13,12 @@ export function getStaticPaths() {
 const { peak } = Astro.props as { peak: Peak };
 const t = TERRAIN[peak.id];
 const guided = GUIDES.has(peak.id);
-const planned = PLANNED_IDS.has(peak.id) && !guided;
 const range = peak.s || peak.g;
 const near = nearest(peak);
 const mismatch = t?.ok === false;
-const text = guided
-  ? 'This mountain has a full route guide: scroll along the trail in 3D, with every stop, its height and safety notes.'
-  : planned
-  ? NOTES[peak.id] ?? 'This is one of the planned route guides, with a trail to scroll through like K2 base camp.'
-  : 'Directory pages show the mountain and its checked facts. They give no route or climbing advice until a route has been researched.';
+const access = accessOf(peak.id); // null when the peak has a page under /guides/
+const story = access && storyOf(peak.id);
+const sources = access ? [...(story!.source ? [story!.source] : []), ...access.sources] : [];
 
 const jsonld = {
   '@context': 'https://schema.org',
@@ -32,19 +31,15 @@ const jsonld = {
       geo: { '@type': 'GeoCoordinates', latitude: peak.la, longitude: peak.lo, elevation: `${peak.e} m` },
       containedInPlace: { '@type': 'Country', name: 'Pakistan' },
     },
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'All peaks', item: Astro.site ? new URL('/peaks/', Astro.site).href : '/peaks/' },
-        { '@type': 'ListItem', position: 2, name: peak.n },
-      ],
-    },
+    breadcrumbs(Astro.site, [['All peaks', '/peaks/'], [peak.n, `/peaks/${peak.id}/`]]),
   ],
 };
 ---
 <Base
-  title={`${peak.n} in 3D, ${fmt(peak.e)} m | Peaks of Pakistan`}
-  description={`Turn a true-scale 3D terrain model of ${peak.n} (${fmt(peak.e)} m) in the ${range}, Pakistan. Height, range, coordinates and the nearest peaks.`}
+  title={`${peak.n} in 3D, ${fmt(peak.e)} m`}
+  image={guided ? peak.id : undefined}
+  imageAlt={guided ? `${peak.n} in 3D` : undefined}
+  description={`Turn a true-scale 3D model of ${peak.n} (${fmt(peak.e)} m) in the ${range}, Pakistan. ${guided ? 'Height, coordinates, nearest peaks and its 3D walk.' : 'Its story, how close you can get, and the nearest peaks.'}`}
   jsonld={jsonld}
   nav="peaks"
 >
@@ -65,13 +60,15 @@ const jsonld = {
     <div><dt>Region</dt><dd>{peak.g}</dd></div>
     <div><dt>Coordinates</dt><dd>{coords(peak)}</dd></div>
   </dl></div></div>
+  {story && <div class="story"><div class="wrap"><h2>{story.h}</h2><div>{story.p.map((t) => <p>{t}</p>)}</div></div></div>}
   <div class="wrap body">
+    {access && access.plan.length > 0 && <div class="full"><h2>Plan a trip nearby</h2><dl class="plan">{access.plan.map(({ h, t }) => <div><dt>{h}</dt><dd>{t}</dd></div>)}</dl></div>}
     <div>
-      <h2>{guided ? 'Walk the route' : planned ? 'Route guide planned' : 'About this page'}</h2>
-      <p>{text}</p>
-      {planned && TRIP[peak.id] && <p style="margin-top:12px"><b>{TRIP[peak.id][0]}:</b> {TRIP[peak.id][1]}.</p>}
+      <h2>{access ? access.h : 'Walk the route'}</h2>
+      {access ? access.p.map((t, i) => <p style={i ? 'margin-top:12px' : undefined}>{t}</p>) : <p>This mountain has a 3D walk: scroll along the mapped path, with every stop, its height and safety notes.</p>}
+      {guided && <p style="margin-top:12px"><b>{CARD_BY[peak.id].type}:</b> {CARD_BY[peak.id].route}. {CARD_BY[peak.id].time}, best in {CARD_BY[peak.id].months.replace(/^(The|Mid|Summer)/, (w) => w.toLowerCase())}.</p>}
       {mismatch && <p style="margin-top:12px">The terrain data reads {fmt(t.raw!)} m at the highest point near the listed position, against {fmt(peak.e)} m listed, so this peak’s position or height is not yet confirmed. The model shows the terrain as measured.</p>}
-      <div class="row" style="margin-top:22px"><a class="btn" href={guided ? peakUrl(peak) : '/guides/k2/'} data-track="peak_to_guide">{guided ? 'Open the route guide' : 'See a finished guide'}</a></div>
+      <div class="row" style="margin-top:22px"><a class="btn" href={guided ? peakUrl(peak) : '/guides/'} data-track="peak_to_guide">{guided ? 'Open the route guide' : 'See walks you can do'}</a></div>
     </div>
     <div>
       <h2>Nearest peaks</h2>
@@ -81,6 +78,10 @@ const jsonld = {
         ))}
       </ul>
     </div>
+    {access && <div class="full"><h2>Sources</h2><ul>
+      {sources.map((s) => <li>{s.what}: <a href={s.url}>{s.who}</a>.</li>)}
+      <li>Paths and villages: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</li>
+      <li>This 3D view is an illustration. Do not navigate with it.</li></ul></div>}
   </div>
 </Base>
 

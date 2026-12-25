@@ -1,0 +1,12 @@
+---
+// One route guide: picture, name, route and the three facts people choose by.
+import { BY, fmt } from '../lib/peaks';
+import type { GuideCard } from '../lib/guides';
+interface Props { card: GuideCard; level?: 'h2' | 'h3' }
+const { card, level: H = 'h3' } = Astro.props;
+---
+<a class="gcard" href={`/guides/${card.id}/`} data-track="guide_card" data-id={card.id}>
+  <span class="pic"><canvas width="480" height="300" data-k={card.id} aria-hidden="true"></canvas><em>{fmt(BY[card.id].e)} m</em></span>
+  <div class="txt"><H>{card.title}</H><p class="way">{card.route}</p>
+    <div class="tri"><p><b>{card.time}</b>{card.far}</p><p><b>{card.level}</b>{card.months}</p></div></div>
+</a>

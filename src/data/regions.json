@@ -1,0 +1,571 @@
+{
+ "baltoro": {
+  "area": "the Baltoro",
+  "town": "Skardu",
+  "months": "July and August",
+  "level": "Very hard",
+  "time": "Part of a two-week trek",
+  "start": "There is no road here. Trekkers reach this point on foot from Askole, usually as part of the K2 base camp trek.",
+  "getting": "Fly or drive to Skardu, then take a jeep to Askole, the last village. From there you walk up the Braldu valley and onto the Baltoro Glacier.",
+  "best": "July and August are the usual months. Outside summer, snow and cold close the glacier camps.",
+  "hard": "Very hard. There are no climbing skills to learn for the main trail, but you spend many days on rubble and ice, far from any road.",
+  "permits": "The national park asks for a trekking permit here, which it says is free. Foreign visitors also need permission for this restricted area and a licensed guide or company. Check the current rules in Skardu.",
+  "safety": [
+   "The path on the ice changes every season. Walk it with a guide who knows this year’s line.",
+   "Help is days away. Your group needs its own food, shelter and first aid.",
+   "Climb slowly. The national park advises a rest day at Paiju before the high camps."
+  ],
+  "sources": [
+   {
+    "what": "Days and camps",
+    "url": "https://www.cknp.org/k2-base-camp-trek-guide/",
+    "who": "Central Karakoram National Park"
+   },
+   {
+    "what": "Permits and season",
+    "url": "https://www.cknp.org/visiting-cknp-permits-season-logistics/",
+    "who": "Central Karakoram National Park"
+   },
+   {
+    "what": "The trek",
+    "url": "https://en.wikivoyage.org/wiki/K2_base_camp_trek",
+    "who": "Wikivoyage"
+   }
+  ]
+ },
+ "hushe": {
+  "area": "the Hushe valley",
+  "town": "Khaplu",
+  "months": "June to September",
+  "level": "Hard",
+  "time": "Several days from Hushe",
+  "start": "People come here from Hushe, the last village of the valley, or by one of its side valleys.",
+  "getting": "Hushe village stands at about 3,200 m, north of Khaplu. The national park gives five to six hours by jeep from Skardu.",
+  "best": "June to September. The national park calls July and August the best.",
+  "hard": "Hard. The paths are rough, cross loose stones beside the glaciers, and climb to well over 4,000 m in places.",
+  "permits": "The national park says every trek of more than a day above Hushe village needs its trekking permit. Ask for it in Skardu.",
+  "safety": [
+   "Do not step onto the glaciers without a local guide.",
+   "Streams from the ice rise in the afternoon. Cross them early.",
+   "Take a day or two in Hushe to get used to the height."
+  ],
+  "sources": [
+   {
+    "what": "Season, road and permits",
+    "url": "https://www.cknp.org/hushe-valley-masherbrum-charakusa/",
+    "who": "Central Karakoram National Park"
+   },
+   {
+    "what": "The valley",
+    "url": "https://en.wikipedia.org/wiki/Hushe_Valley",
+    "who": "Wikipedia"
+   }
+  ]
+ },
+ "rupal": {
+  "area": "the Rupal valley",
+  "town": "Astore",
+  "months": "May to October",
+  "level": "Moderate to hard",
+  "time": "Two to six days",
+  "start": "People come up the Rupal valley from Tarashing, the village where the road ends.",
+  "getting": "The road to Astore leaves the Karakoram Highway at Juglot, about 60 km south of Gilgit. A jeep road goes on from Astore to Tarashing.",
+  "best": "May to October. Tarashing is warm by day then, with cold nights. In winter the snow there can be 1.8 m deep.",
+  "hard": "Moderate to hard. The valley floor is gentle, but you cross glacier snouts and stony ground, and you need to camp.",
+  "permits": "We found no permit rule for walking in this valley. Ask in Astore or Gilgit before you go.",
+  "safety": [
+   "The way over the glacier snouts moves from year to year. Take someone from Tarashing with you.",
+   "Keep away from the foot of the great wall: ice and stones fall from it.",
+   "Treat stream water before you drink it."
+  ],
+  "sources": [
+   {
+    "what": "Season and snow",
+    "url": "https://en.wikipedia.org/wiki/Tarashing",
+    "who": "Wikipedia"
+   },
+   {
+    "what": "The way in",
+    "url": "https://en.wikipedia.org/wiki/Rupal_Valley",
+    "who": "Wikipedia"
+   },
+   {
+    "what": "Stages of the trek",
+    "url": "https://www.apricottours.pk/tours/nanga-parbat-rupal-face-trek/",
+    "who": "Apricot Tours"
+   }
+  ]
+ },
+ "raikot": {
+  "area": "Fairy Meadows",
+  "town": "Chilas",
+  "months": "June to September",
+  "level": "Moderate",
+  "time": "Two to three days",
+  "start": "People come by jeep from Raikot Bridge on the Karakoram Highway, then on foot.",
+  "getting": "Raikot Bridge is on the Karakoram Highway, about 80 km from Gilgit. From the bridge you must take a local jeep.",
+  "best": "June to September is the most reliable. Late May and early October are quieter but colder, and snow can block the way.",
+  "hard": "Moderate. The walk to the meadows takes two to three hours. The path beyond is steeper and rockier.",
+  "permits": "You register with the police at the bridge. We found no trekking permit rule here, so ask in Chilas or Gilgit.",
+  "safety": [
+   "The jeep road is narrow, with a long drop on one side. If a driver worries you, wait for another.",
+   "Stay off the glacier. The normal paths follow the rocks beside it.",
+   "Clouds often cover the mountain in the afternoon. Start early."
+  ],
+  "sources": [
+   {
+    "what": "Route, jeeps and police",
+    "url": "https://againstthecompass.com/en/fairy-meadows-trek-nanga-parbat-base-camp/",
+    "who": "Against the Compass"
+   },
+   {
+    "what": "Season and paths",
+    "url": "https://www.bucketlistly.blog/posts/fairy-meadows-hiking-nanga-parbat-base-camp-pakistan",
+    "who": "BucketListly"
+   }
+  ]
+ },
+ "haramosh": {
+  "area": "the Haramosh valley",
+  "town": "Gilgit",
+  "months": "Summer",
+  "level": "Hard",
+  "time": "About four days",
+  "start": "Trekkers come up from Sassi and Dassu, below the valley, on the way to Kutwal Lake.",
+  "getting": "Take the Gilgit to Skardu road to Sassi, then a jeep track to Dassu. From there you walk by way of Iskere.",
+  "best": "Summer. We found no source that gives exact months, so ask in Gilgit about snow on the path.",
+  "hard": "Hard. A university trekking club plans four days for Kutwal Lake and back, and calls it a trip for fit, experienced walkers.",
+  "permits": "We found no permit rule for this valley. Ask in Gilgit before you go.",
+  "safety": [
+   "The jeep track above Sassi is steep and exposed. Landslides can close it.",
+   "Glacier ice near the lake is broken and moving. Do not cross it without a local guide.",
+   "Avalanches reach the valley floor below Haramosh. Camp where local people tell you to."
+  ],
+  "sources": [
+   {
+    "what": "Four-day plan",
+    "url": "https://las.lums.edu.pk/may-trip-2015/haramosh/",
+    "who": "LUMS Adventure Society"
+   },
+   {
+    "what": "Trip report",
+    "url": "https://dawn.com/news/1361885",
+    "who": "Dawn"
+   }
+  ]
+ },
+ "bagrot": {
+  "area": "the Bagrot valley",
+  "town": "Gilgit",
+  "months": "Summer",
+  "level": "Hard",
+  "time": "A day or more",
+  "start": "The road up the valley ends near the highest villages.",
+  "getting": "The Bagrot valley begins near Gilgit. It is 38 km, or a little over two hours, to the villages in its upper part.",
+  "best": "Summer, when most visitors come.",
+  "hard": "Hard beyond the villages: the ground is steep and there are few marked paths.",
+  "permits": "We found no permit rule for this valley. Ask in Gilgit before you go.",
+  "safety": [
+   "Take someone from the valley with you. The paths are not signed.",
+   "Keep off the glaciers without a guide.",
+   "Tell your guesthouse where you are going and when you will be back."
+  ],
+  "sources": [
+   {
+    "what": "Road and season",
+    "url": "https://en.wikipedia.org/wiki/Bagrot_Valley",
+    "who": "Wikipedia"
+   },
+   {
+    "what": "Trekking rules",
+    "url": "https://saltorosummits.com/trekking-rules-and-regulations-in-pakistan/",
+    "who": "Saltoro Summits"
+   }
+  ]
+ },
+ "hunza": {
+  "area": "central Hunza",
+  "town": "Karimabad",
+  "months": "May to October",
+  "level": "Moderate to hard",
+  "time": "A day",
+  "start": "You can start from the villages around Karimabad.",
+  "getting": "Karimabad is about 100 km from Gilgit, or two to three hours by road. The road climbs to it from Aliabad, on the Karakoram Highway.",
+  "best": "May to October is the visiting season in Hunza.",
+  "hard": "Moderate to hard. The climbs above the villages are short but steep, and the ground is loose in the gorges.",
+  "permits": "We found no permit rule for day walks above Karimabad. Ask your guesthouse.",
+  "safety": [
+   "The start of the path into the Ultar gorge is steep and slippery.",
+   "Stones fall from the walls of the gorges, above all after rain. Do not stop below them.",
+   "Carry water. The sun is strong and there is little shade."
+  ],
+  "sources": [
+   {
+    "what": "Season and roads",
+    "url": "https://en.wikivoyage.org/wiki/Hunza",
+    "who": "Wikivoyage"
+   },
+   {
+    "what": "Walking up to Ultar Meadow",
+    "url": "https://thehikinglife.com/?p=5948",
+    "who": "The Hiking Life"
+   }
+  ]
+ },
+ "passu": {
+  "area": "upper Hunza",
+  "town": "Passu",
+  "months": "June to September",
+  "level": "Hard",
+  "time": "A day or more",
+  "start": "The Karakoram Highway passes close by.",
+  "getting": "Passu is on the Karakoram Highway, about 147 km from Gilgit.",
+  "best": "June to September.",
+  "hard": "Hard away from the road: the glaciers here are covered with stones and the slopes are loose.",
+  "permits": "We found no permit rule for walks near Passu. The Shimshal side is a restricted area, so ask in Passu.",
+  "safety": [
+   "Cross the glaciers only with a local guide.",
+   "The rock towers above Passu are loose and steep. They are to look at, not to walk up.",
+   "Rivers rise during warm afternoons."
+  ],
+  "sources": [
+   {
+    "what": "Where it is",
+    "url": "https://en.wikipedia.org/wiki/Passu",
+    "who": "Wikipedia"
+   },
+   {
+    "what": "Season",
+    "url": "https://vepakistan.com/tour/passu-batura-glacier-trek/",
+    "who": "Visit Explore Pakistan"
+   }
+  ]
+ },
+ "nagar": {
+  "area": "Nagar",
+  "town": "Minapin or Hoper",
+  "months": "Mid-May to September",
+  "level": "Hard",
+  "time": "Two days or more",
+  "start": "The villages of Nagar are close to the Karakoram Highway.",
+  "getting": "Minapin is about 70 km from Gilgit, 2 km off the Karakoram Highway. Hoper is about three hours by road from Gilgit.",
+  "best": "Mid-May to September. June to September is the most reliable.",
+  "hard": "Hard. The glaciers between these peaks are broken and move all the time.",
+  "permits": "None of the guides we read mention a permit for the treks here. Rules change, so ask in Gilgit.",
+  "safety": [
+   "Do not walk on the glaciers without a guide. The crossing towards Diran has crevasses about 30 m deep.",
+   "Set a fixed time to turn back.",
+   "Sleep a night at a middle camp if you are not used to the height."
+  ],
+  "sources": [
+   {
+    "what": "Treks, times and season",
+    "url": "https://againstthecompass.com/en/rakaposhi-base-camp/",
+    "who": "Against the Compass"
+   },
+   {
+    "what": "Hoper and its glaciers",
+    "url": "https://en.wikipedia.org/wiki/Hopar_Valley",
+    "who": "Wikipedia"
+   }
+  ]
+ },
+ "hispar": {
+  "area": "the Hispar valley",
+  "town": "Hispar village, Nagar",
+  "months": "Early June to mid-September",
+  "level": "Very hard",
+  "time": "About three weeks for the full glacier trek",
+  "start": "The last village is Hispar.",
+  "getting": "A rough jeep road leaves Nagar for Hispar village. Trekkers also arrive on foot over the Hispar Pass from Askole.",
+  "best": "Early June to mid-September.",
+  "hard": "Very hard. One operator calls the trek along the Hispar Glacier strenuous, and plans 14 nights in tents.",
+  "permits": "The national park asks for its trekking permit in this area, which it says is free. Ask in Gilgit or Skardu.",
+  "safety": [
+   "The glacier is broken and changes all the time. Go only with people who have crossed it.",
+   "There is no quick way out. Carry what you need for bad weather.",
+   "The pass at the top of the glacier is above 5,100 m. Climb slowly."
+  ],
+  "sources": [
+   {
+    "what": "Stages, season and difficulty",
+    "url": "https://atp.com.pk/tour/biafo-hispar-glaciers-snow-lake-trek/",
+    "who": "Adventure Tours Pakistan"
+   },
+   {
+    "what": "Permits",
+    "url": "https://www.cknp.org/visiting-cknp-permits-season-logistics/",
+    "who": "Central Karakoram National Park"
+   }
+  ]
+ },
+ "biafo": {
+  "area": "the Biafo Glacier",
+  "town": "Skardu",
+  "months": "Early June to mid-September",
+  "level": "Very hard",
+  "time": "About three weeks for the full glacier trek",
+  "start": "The walk begins at Askole.",
+  "getting": "Fly or drive to Skardu, then take a jeep to Askole, which one operator puts at six to seven hours.",
+  "best": "Early June to mid-September.",
+  "hard": "Very hard. The camps are on or beside the ice for two weeks.",
+  "permits": "The national park asks for its trekking permit in this area, which it says is free. Ask in Skardu.",
+  "safety": [
+   "Hidden cracks in the ice are the main danger. Go roped, with people who know the glacier.",
+   "There is no village between Askole and Hispar.",
+   "Climb slowly and plan rest days."
+  ],
+  "sources": [
+   {
+    "what": "Stages, season and difficulty",
+    "url": "https://atp.com.pk/tour/biafo-hispar-glaciers-snow-lake-trek/",
+    "who": "Adventure Tours Pakistan"
+   },
+   {
+    "what": "Permits",
+    "url": "https://www.cknp.org/visiting-cknp-permits-season-logistics/",
+    "who": "Central Karakoram National Park"
+   }
+  ]
+ },
+ "shimshal": {
+  "area": "Shimshal",
+  "town": "Shimshal, Hunza",
+  "months": "June to September",
+  "level": "Very hard",
+  "time": "Two weeks or more",
+  "start": "Shimshal is the last village.",
+  "getting": "A jeep road leaves the Karakoram Highway near Passu and follows the gorge to Shimshal village. It is 56 km, or about three hours.",
+  "best": "June to September.",
+  "hard": "Very hard: long days, loose slopes and height.",
+  "permits": "This is a restricted area. Operators say a permit and security clearance take 30 to 45 days.",
+  "safety": [
+   "Go with a Shimshal guide and porters. Help is days away.",
+   "Some paths cross steep, loose slopes above the river.",
+   "Take rest days on the way up."
+  ],
+  "sources": [
+   {
+    "what": "Permits and difficulty",
+    "url": "https://atp.com.pk/tour/shimshal-minglik-sar/",
+    "who": "Adventure Tours Pakistan"
+   },
+   {
+    "what": "Stages and heights",
+    "url": "https://www.nazirsabir.com/trekking/shimshal/",
+    "who": "Nazir Sabir Expeditions"
+   }
+  ]
+ },
+ "naltar": {
+  "area": "the Naltar valley",
+  "town": "Gilgit",
+  "months": "Summer",
+  "level": "Moderate to hard",
+  "time": "One to four days",
+  "start": "A jeep track from Naltar village leads up the valley to the lakes.",
+  "getting": "The road to Naltar leaves the main valley at Nomal, north of Gilgit. Beyond the village a narrow jeep track follows the stream to the lakes.",
+  "best": "Summer. In winter the snow on the lake road can be 3 m to 4.5 m deep, and vehicles can hardly get through.",
+  "hard": "Moderate to the lakes and pastures, hard above them. The Naltar Pass is at about 4,600 m.",
+  "permits": "We found no permit rule for this valley. Ask in Gilgit before you go.",
+  "safety": [
+   "Spend a night at the Shani camps before going higher.",
+   "There is snow and ice near the pass. Go with a guide.",
+   "Water can be hard to find at the high huts."
+  ],
+  "sources": [
+   {
+    "what": "The valley and the winter road",
+    "url": "https://en.wikipedia.org/wiki/Naltar_Valley",
+    "who": "Wikipedia"
+   },
+   {
+    "what": "Stages to the pass",
+    "url": "https://www.apricottours.pk/tours/naltar-pass-trek/",
+    "who": "Apricot Tours"
+   }
+  ]
+ },
+ "kaghan": {
+  "area": "the Kaghan valley",
+  "town": "Naran or Mahandri",
+  "months": "July and August",
+  "level": "Hard",
+  "time": "A long day or two",
+  "start": "This path comes up from the Kaghan valley, below Naran.",
+  "getting": "Take a bus or car to Naran. Mahandri is 40 km below it. Most people walk to Ansoo Lake from Lake Saiful Muluk instead, above Naran.",
+  "best": "July and August. For most of the year snow covers the high ground.",
+  "hard": "Hard. From Lake Saiful Muluk the return trip takes 7 to 12 hours, depending on who you ask. The path on this side is less used.",
+  "permits": "We found no permit rule for this walk. Ask your hotel in Naran.",
+  "safety": [
+   "Start at about 6 in the morning, so you are down before dark.",
+   "Do not make this your first high walk without someone who knows the way.",
+   "Snow slopes stay icy into summer. Turn back if you have no grip."
+  ],
+  "sources": [
+   {
+    "what": "Routes, times and season",
+    "url": "https://www.natureadventureclub.pk/blog/ansoo-lake/",
+    "who": "Nature Adventure Club"
+   },
+   {
+    "what": "The lake",
+    "url": "https://en.wikipedia.org/wiki/Ansoo_Lake",
+    "who": "Wikipedia"
+   }
+  ]
+ },
+ "soon": {
+  "area": "the Soon valley",
+  "town": "Naushera, Soon valley",
+  "months": "The cooler months",
+  "level": "Easy to moderate",
+  "time": "Half a day",
+  "start": "The road up the mountain runs close by.",
+  "getting": "The Soon valley is about 230 km from Islamabad and 320 km from Lahore by road.",
+  "best": "The cooler months. In May and June it can reach 38 °C, and July and August are wet.",
+  "hard": "Easy to moderate, but stony and dry.",
+  "permits": "The Pakistan Air Force chose the top of Sakesar for a radar station, so expect it to be closed to visitors. Ask in the valley how far you may go.",
+  "safety": [
+   "Do not photograph military or broadcasting sites.",
+   "Carry all your water.",
+   "Turn back if you are told to. The top is not a public viewpoint."
+  ],
+  "sources": [
+   {
+    "what": "Radar station and climate",
+    "url": "https://en.wikipedia.org/wiki/Sakesar",
+    "who": "Wikipedia"
+   },
+   {
+    "what": "The valley",
+    "url": "https://en.wikipedia.org/wiki/Soon_Valley",
+    "who": "Wikipedia"
+   }
+  ]
+ },
+ "potohar": {
+  "area": "the hills near Fateh Jang",
+  "town": "Fateh Jang",
+  "months": "The cooler months",
+  "level": "Easy",
+  "time": "Half a day",
+  "start": "The way starts beside the village of Gakhar.",
+  "getting": "Fateh Jang is west of Islamabad. Small country roads lead north from it towards the hills.",
+  "best": "The cooler months. We found no written season for this hill, but summers on the plateau are very hot.",
+  "hard": "Easy. The mapped way is a road or track almost to the end.",
+  "permits": "Much of the Kala Chitta forest is now a national park. We could not confirm its entry rules, so ask in the village before you walk up.",
+  "safety": [
+   "Carry all your water. There is little shade.",
+   "Ask local people whose land you are crossing.",
+   "Go down before dark. The tracks are not signed."
+  ],
+  "sources": [
+   {
+    "what": "The hills",
+    "url": "https://en.wikipedia.org/wiki/Kala_Chitta_Range",
+    "who": "Wikipedia"
+   },
+   {
+    "what": "The park",
+    "url": "https://en.wikipedia.org/wiki/Kala_Chitta_National_Park",
+    "who": "Wikipedia"
+   }
+  ]
+ },
+ "bagh": {
+  "area": "Bagh and Sudhan Gali",
+  "town": "Bagh",
+  "months": "April to June",
+  "level": "Moderate",
+  "time": "A day",
+  "start": "",
+  "getting": "Go to Bagh and then Sudhan Gali.",
+  "best": "April to June is the usual advice for the hills here.",
+  "hard": "",
+  "permits": "Foreign visitors should ask AJK Tourism first.",
+  "safety": [],
+  "sources": [
+   {
+    "what": "Sudhan Gali",
+    "url": "https://en.wikipedia.org/wiki/Sudhan_Gali",
+    "who": "Wikipedia"
+   }
+  ]
+ },
+ "booni": {
+  "area": "upper Chitral",
+  "town": "Booni, Chitral",
+  "months": "June to September",
+  "level": "Very hard",
+  "time": "Several days",
+  "start": "",
+  "getting": "Travel to Chitral, then by road to Booni. Jeeps go on into the side valleys.",
+  "best": "June to September.",
+  "hard": "Very hard. The valleys are remote and the paths lead onto glaciers.",
+  "permits": "Foreign visitors need permission, usually arranged by an operator. Police have stopped teams in this district over safety. Get written permission in Chitral.",
+  "safety": [],
+  "sources": [
+   {
+    "what": "Teams turned back",
+    "url": "https://explorersweb.com/climbers-turned-away-from-tirich-mir/",
+    "who": "ExplorersWeb"
+   },
+   {
+    "what": "The road into the valleys",
+    "url": "https://pakistanhighlands.com/?p=4252",
+    "who": "Pakistan Highlands"
+   }
+  ]
+ },
+ "swat": {
+  "area": "upper Swat",
+  "town": "Kalam, Swat",
+  "months": "Summer",
+  "level": "Hard",
+  "time": "Several days",
+  "start": "",
+  "getting": "Go to Kalam, at the top of the Swat valley. Mahodand Lake is about 40 km further, up the Usho valley.",
+  "best": "Summer.",
+  "hard": "Hard. Above the lake there is no road and no mapped path to the mountain.",
+  "permits": "The UK government advises its citizens against all travel to Swat district. Pakistani visitors do go to Kalam. Ask the police there about the high valleys.",
+  "safety": [],
+  "sources": [
+   {
+    "what": "Kalam and the lake",
+    "url": "https://en.wikipedia.org/wiki/Kalam_Valley",
+    "who": "Wikipedia"
+   },
+   {
+    "what": "Travel advice",
+    "url": "https://www.gov.uk/foreign-travel-advice/pakistan/regional-risks",
+    "who": "UK government"
+   }
+  ]
+ },
+ "shigar": {
+  "area": "Shigar and Braldu",
+  "town": "Skardu",
+  "months": "June to September",
+  "level": "Very hard",
+  "time": "Several days",
+  "start": "",
+  "getting": "Fly or drive to Skardu, then follow the Shigar valley road towards Askole.",
+  "best": "Summer. July is the month most teams choose for climbs nearby.",
+  "hard": "Very hard. There is no mapped path to the foot of the mountain.",
+  "permits": "Rules change, so check with a licensed operator in Skardu before you plan.",
+  "safety": [],
+  "sources": [
+   {
+    "what": "The valley",
+    "url": "https://en.wikipedia.org/wiki/Shigar_Valley",
+    "who": "Wikipedia"
+   },
+   {
+    "what": "Trekking rules",
+    "url": "https://saltorosummits.com/trekking-rules-and-regulations-in-pakistan/",
+    "who": "Saltoro Summits"
+   }
+  ]
+ }
+}

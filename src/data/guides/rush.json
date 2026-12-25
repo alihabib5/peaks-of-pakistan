@@ -1,0 +1,178 @@
+{
+ "title": "Rush Lake and Rush Peak",
+ "route": "Hoper to Rush Lake and the summit",
+ "type": "Longer trek",
+ "summit": true,
+ "ends": "Summit",
+ "intro": "Over the ice, up to one of the highest lakes in the Karakoram, and on to a 5,098 m summit that hikers can reach.",
+ "desc": "Walk to Rush Lake and Rush Peak from Hoper in 3D, across the glaciers and up past Bericho Kor, with heights, distances, best months and safety notes.",
+ "time": "4 days or more",
+ "months": "June to September",
+ "level": "Hard",
+ "town": "Hoper, Nagar",
+ "view": {
+  "overview": [
+   -66,
+   9.5,
+   2.85
+  ],
+  "look": [
+   -0.49,
+   0.39,
+   0.62
+  ],
+  "scale": 0.75
+ },
+ "peaks": [
+  [
+   "rush",
+   0,
+   6
+  ]
+ ],
+ "stops": [
+  {
+   "k": 0,
+   "n": "Hoper",
+   "t": "The road ends at Hoper, with small hotels and a view over the Bualtar Glacier, also called the Hopar Glacier.",
+   "c": [
+    -66,
+    2.21,
+    0.6,
+    0.34
+   ]
+  },
+  {
+   "k": 1.5,
+   "n": "The Bualtar Glacier",
+   "t": "You go down to the ice and cross it. The surface moves, so the way across changes from week to week.",
+   "c": [
+    -64,
+    2.21,
+    0.6,
+    0.34
+   ]
+  },
+  {
+   "k": 6.3,
+   "n": "Barpugram",
+   "t": "Herders’ huts above the Barpu Glacier. The path runs along the grassy side of the valley.",
+   "c": [
+    -54,
+    2.21,
+    0.6,
+    0.34
+   ]
+  },
+  {
+   "k": 10.68,
+   "n": "Bericho Kor",
+   "t": "The usual first camp, at about 3,230 m. The hard part starts here: a dry, steep climb of 1,200 m.",
+   "c": [
+    -73,
+    2.21,
+    0.6,
+    0.34
+   ]
+  },
+  {
+   "k": 14.45,
+   "n": "Chidin Harai",
+   "t": "A high pasture at about 4,400 m. Many groups stop here for a night to get used to the thin air.",
+   "c": [
+    -51,
+    1.66,
+    0.58,
+    0.27
+   ]
+  },
+  {
+   "k": 16.13,
+   "n": "Rush Lake",
+   "t": "A small blue lake at about 4,620 m, also called Rush Phari. On a clear day the view takes in Spantik, Diran and Rakaposhi.",
+   "c": [
+    -58,
+    1.9,
+    0.8,
+    0.2
+   ]
+  },
+  {
+   "k": 18.23,
+   "n": "Rush Peak summit",
+   "t": "5,098 m with no ropes, in good conditions. The Hispar and Barpu glaciers lie on either side, and in clear air some people pick out K2.",
+   "c": [
+    -20,
+    2.4,
+    1.0,
+    0.06
+   ]
+  }
+ ],
+ "story": {
+  "h": "A 5,000 m summit for walkers",
+  "p": [
+   "Rush Peak stands on the ridge between the Hispar and Barpu glaciers. That position is the whole point: you are in the middle of the Karakoram, looking out at the giants.",
+   "The lake below it is known as one of the highest alpine lakes in the world. Getting there means crossing moving ice and climbing over 2,000 m, so it is a trip to prepare for."
+  ]
+ },
+ "travel": [
+  {
+   "h": "Getting there",
+   "t": "Hoper is about three hours by road from Gilgit, through Nagar. It is also an easy drive from Karimabad."
+  },
+  {
+   "h": "Best time",
+   "t": "June to September. One operator gives late May to early October as the full season, and there can be snow high up at both ends."
+  },
+  {
+   "h": "How hard it is",
+   "t": "Hard because of the height, the ice and the long dry climb. Take at least three days to reach the lake, with a night at Chidin Harai."
+  },
+  {
+   "h": "Permits",
+   "t": "One long-established operator says no trekking permit is needed, because the route is in an open area. Rules change, so check in Gilgit."
+  }
+ ],
+ "safety": [
+  "Cross the glaciers only with a local guide. The route over the ice changes all the time.",
+  "You climb from 3,230 m to over 4,600 m between Bericho Kor and the lake. Split it over two days and sleep at Chidin Harai.",
+  "There is little water between Bericho Kor and Chidin Harai. Fill up before you climb.",
+  "If you have a bad headache, feel sick or lose your balance, go down at once."
+ ],
+ "qa": [
+  {
+   "q": "Do I need climbing skills?",
+   "a": "No, in summer conditions. It is described as a non-technical peak. You do need to be fit and used to height."
+  },
+  {
+   "q": "Can I visit only the lake?",
+   "a": "Yes. The lake is the main goal for most groups, and the peak is about 2 km further."
+  },
+  {
+   "q": "Why is the summit lower on the terrain data?",
+   "a": "The 30 m grid reads about 4,990 m at the mapped summit, against 5,098 m published. We raised that point to the published height. The ridge goes on climbing to the south, so make sure your guide agrees where you will stop."
+  },
+  {
+   "q": "Can you see K2?",
+   "a": "Some operators say so on a very clear day. Do not count on it."
+  }
+ ],
+ "sources": [
+  {
+   "what": "Permits, days and camps",
+   "url": "https://atp.com.pk/?p=1628",
+   "who": "Adventure Tours Pakistan"
+  },
+  {
+   "what": "The peak and the glaciers",
+   "url": "https://www.jagged-globe.co.uk/trek/i/rush+peak+hunza+karakoram+trek.html",
+   "who": "Jagged Globe"
+  },
+  {
+   "what": "Route plans from Hoper",
+   "url": "https://www.pakwheels.com/forums/t/20-26-aug-2013-night-of-hunza-rush-lake-trek-return-by-batogah-top-to-kaghan/217149?page=24",
+   "who": "PakWheels trip report"
+  }
+ ]
+}

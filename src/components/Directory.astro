@@ -1,5 +1,5 @@
 ---
-import { PEAKS, TERRAIN, GUIDES, peakUrl, fmt } from '../lib/peaks';
+import { PEAKS, TERRAIN, GUIDES, WRITTEN, peakUrl, fmt } from '../lib/peaks';
 import Urdu from './Urdu.astro';
 import PeakMap from './PeakMap.astro';
 import UR from '../data/urdu-text.json';
@@ -27,14 +27,14 @@ const ok = (id: string) => TERRAIN[id]?.ok !== false;
           <li data-id={p.id} data-g={p.g} data-e={p.e} data-n={`${norm(p.n)} ${norm(p.u)} ${norm(p.a)}`}>
             <a href={peakUrl(p)} data-id={p.id} data-name={p.n} data-track="directory_peak">
               <b>{p.n}</b><em>{fmt(p.e)} m</em><small>{p.s || p.g}</small>
-              <small class="g">{GUIDES.has(p.id) ? 'Full guide' : ok(p.id) ? '3D model' : '3D, height unconfirmed'}</small>
+              <small class="g">{WRITTEN.has(p.id) ? 'Full guide' : GUIDES.has(p.id) ? '3D walk' : ok(p.id) ? '3D model' : '3D, height unconfirmed'}</small>
             </a>
           </li>
         ))}
       </ul>
     </div>
   </div>
-  <p class="fine" style="margin-top:16px">Peak list from Wikidata and Wikipedia. Every peak opens in 3D{map && '; orange dots have a full route guide'}.</p>
+  <p class="fine" style="margin-top:16px">Peak list from Wikidata and Wikipedia. Every peak opens in 3D{map && '; orange dots have a walk in 3D'}.</p>
 </div></div>
 
 <script>

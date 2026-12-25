@@ -23,7 +23,7 @@ export function initMap(el: HTMLElement): PeakMap {
 
   const $ = <T extends Element>(s: string) => el.querySelector(s) as T;
   const D = JSON.parse($<HTMLElement>('.mdata').textContent!) as { w: number; h: number; peaks: Dot[]; cities: City[] };
-  const world = $<HTMLElement>('.world'), north = $<HTMLImageElement>('.north'), card = $<HTMLElement>('.mcard');
+  const world = $<HTMLElement>('.world'), base = $<HTMLImageElement>('.base'), north = $<HTMLImageElement>('.north'), card = $<HTMLElement>('.mcard');
   const cv = $<HTMLCanvasElement>('canvas'), ctx = cv.getContext('2d')!;
   const css = getComputedStyle(document.documentElement), col = (n: string) => css.getPropertyValue(`--${n}`).trim();
   const C = { ink: col('ink'), night: col('night'), paper: col('paper'), cream: col('cream'), hot: col('apricot') };
@@ -47,6 +47,17 @@ export function initMap(el: HTMLElement): PeakMap {
     v.y = clamp(v.y, H / 2 / v.k, D.h - H / 2 / v.k);
   }
 
+  let sharp = false;
+  /** Swap the small phone picture for the full one, once that has arrived: a lost connection keeps the small one. */
+  function sharpen() {
+    if (sharp || !base.srcset) return;
+    sharp = true;
+    const full = new Image();
+    full.onload = () => base.removeAttribute('srcset');
+    full.onerror = () => (sharp = false);
+    full.src = base.src;
+  }
+
   function draw() {
     queued = 0;
     if (!W) return;
@@ -54,6 +65,8 @@ export function initMap(el: HTMLElement): PeakMap {
     world.style.transform = `translate(${W / 2 - v.x * v.k}px,${H / 2 - v.y * v.k}px) scale(${v.k})`;
     // At the widest view a vertical swipe scrolls the page; once zoomed in, one finger moves the map.
     el.style.touchAction = v.k > kmin * 1.02 ? 'none' : 'pan-y';
+    // phones start with a small picture: swap in the full one when zooming
+    if (v.k > kmin * 1.15) sharpen();
     if (north.hidden && v.k * dpr > 1.25) {
       north.hidden = false;
       north.src = north.dataset.src!;
@@ -84,7 +97,7 @@ export function initMap(el: HTMLElement): PeakMap {
     const free = (a: Rect) => taken.every((b) => a.x + a.w < b.x || b.x + b.w < a.x || a.y + a.h < b.y || b.y + b.h < a.y);
     const room = clamp(Math.round((W * H) / 26000), 5, 18);
     ctx.textBaseline = 'middle';
-    ctx.font = '650 13px Archivo, system-ui, sans-serif';
+    ctx.font = '650 13px "Archivo Variable", system-ui, sans-serif';
     const first = [over, sel].filter((d): d is Dot => !!d);
     for (const d of [...first, ...D.peaks]) {
       if (labels.length >= room) break;
@@ -106,7 +119,7 @@ export function initMap(el: HTMLElement): PeakMap {
       ctx.fillText(d.n, r.x + 9, r.y + h / 2 + 1);
     }
 
-    ctx.font = '500 13px Archivo, system-ui, sans-serif';
+    ctx.font = '500 13px "Archivo Variable", system-ui, sans-serif';
     ctx.lineJoin = 'round';
     for (const c of D.cities) {
       const [x, y] = px(c), w = ctx.measureText(c.n).width;

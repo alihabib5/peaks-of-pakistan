@@ -1,0 +1,157 @@
+{
+ "title": "Tirich Mir base camp",
+ "route": "Shagrom to Babu Camp",
+ "type": "Base camp trek",
+ "summit": false,
+ "ends": "Babu Camp",
+ "intro": "Into the heart of the Hindu Kush: a wild, little-walked valley that leads to the ice below its highest peak.",
+ "desc": "Walk the Tirich Mir base camp trek from Shagrom to Babu Camp in 3D, through the Tirich valley in Chitral, with heights, distances and safety notes.",
+ "time": "About 8 days",
+ "months": "June to September",
+ "level": "Very hard",
+ "town": "Chitral",
+ "view": {
+  "overview": [
+   82,
+   13,
+   5.46
+  ],
+  "look": [
+   0.4,
+   0.44,
+   0.64
+  ],
+  "scale": 0.65
+ },
+ "peaks": [
+  [
+   "tirich",
+   0,
+   5.6
+  ]
+ ],
+ "stops": [
+  {
+   "k": 0,
+   "n": "Shagrom",
+   "t": "The last village on the jeep road, about six to seven hours from Chitral town. Fields, fruit trees and a small rest house.",
+   "c": [
+    85,
+    3.43,
+    1.2,
+    0.55
+   ]
+  },
+  {
+   "k": 7.3,
+   "n": "Above the last fields",
+   "t": "The path follows the river west. After the footbridge the valley gets narrow and bare.",
+   "c": [
+    86,
+    3.43,
+    0.93,
+    0.54
+   ]
+  },
+  {
+   "k": 12.55,
+   "n": "Shaniak camp",
+   "t": "A riverside camp at about 3,440 m, usually the first night. The trail stays on easy ground so far.",
+   "c": [
+    75,
+    4.29,
+    1.5,
+    0.69
+   ]
+  },
+  {
+   "k": 21.8,
+   "n": "Shoghor",
+   "t": "The camp before the ice, at about 4,040 m. It is also the base for climbs of Istor-o-Nal, the great peak to the north.",
+   "c": [
+    43,
+    1.29,
+    0.57,
+    0.22
+   ]
+  },
+  {
+   "k": 31.05,
+   "n": "Babu Camp",
+   "t": "About 4,730 m, reached over the crevassed Tirich Glacier and named after a local guide. The summit of Tirich Mir cannot be seen from the camp itself.",
+   "c": [
+    -7,
+    1.29,
+    0.45,
+    0.21
+   ]
+  }
+ ],
+ "story": {
+  "h": "King of the Hindu Kush",
+  "p": [
+   "At 7,708 m, Tirich Mir is the highest mountain in the Hindu Kush, and the highest in the world outside the Himalaya and Karakoram. It was first climbed in 1950 by a Norwegian and British team.",
+   "In 2025 a group of 17 women trekked past Babu Camp to the advance base camp. News reports called them the first all-female team to do it."
+  ]
+ },
+ "travel": [
+  {
+   "h": "Getting there",
+   "t": "Travel to Chitral, then by jeep through Booni and the Tirich valley to Shagrom. Vehicles cannot go further."
+  },
+  {
+   "h": "Best time",
+   "t": "Late May to early October is the widest season given. June to September is safer for the glacier."
+  },
+  {
+   "h": "How hard it is",
+   "t": "Very hard. It is three to four days up, with a glacier crossing on the last one and a camp above 4,700 m."
+  },
+  {
+   "h": "Permits and access",
+   "t": "Foreign visitors need permission, usually arranged by an operator. In recent years police stopped a Slovenian expedition in the Tirich valley over safety concerns, even though climbing permits were free. Get written permission in Chitral before you leave."
+  }
+ ],
+ "safety": [
+  "The last day crosses a glacier full of crevasses. Go roped, with a guide who has done it before.",
+  "Take at least one rest day below Shoghor. Babu Camp is almost as high as the top of Mont Blanc.",
+  "There is no rescue service nearby and little or no phone signal.",
+  "Ask the police and the district office in Chitral about security before you set out."
+ ],
+ "qa": [
+  {
+   "q": "Can I see Tirich Mir on this trek?",
+   "a": "You see parts of it on the way. Trekkers say the summit is hidden at Babu Camp, and that you have to go higher for the full view."
+  },
+  {
+   "q": "Is there an easier way?",
+   "a": "Yes. A shorter trek of two to three days from the Owir valley, on the south side, reaches about 4,000 m."
+  },
+  {
+   "q": "Do I need to be a climber?",
+   "a": "You need glacier equipment and a guide, but it is a trek. Climbing the mountain is a major expedition."
+  }
+ ],
+ "sources": [
+  {
+   "what": "Shagrom and the valley",
+   "url": "https://pakistanhighlands.com/?p=4252",
+   "who": "Pakistan Highlands"
+  },
+  {
+   "what": "Stages and the Owir route",
+   "url": "https://www.pakwheels.com/forums/t/tirich-mir-base-camp-trek/486538",
+   "who": "PakWheels"
+  },
+  {
+   "what": "Team turned back",
+   "url": "https://explorersweb.com/climbers-turned-away-from-tirich-mir/",
+   "who": "ExplorersWeb"
+  },
+  {
+   "what": "The 2025 women’s team",
+   "url": "https://tribune.com.pk/story/2561475/women-trekkers-make-history-at-tirich-mir",
+   "who": "The Express Tribune"
+  }
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "title": "Fairy Meadows and Nanga Parbat",
+ "route": "Raikot Bridge to Fairy Meadows and base camp",
+ "type": "Base camp trek",
+ "summit": false,
+ "ends": "Nanga Parbat base camp",
+ "intro": "From the Karakoram Highway to the foot of the ninth highest mountain on Earth: a jeep track, a pine forest and a meadow under the ice.",
+ "desc": "Walk to Fairy Meadows and Nanga Parbat base camp in 3D, stop by stop from Raikot Bridge, with heights, distances, jeep rules, best months and safety notes.",
+ "time": "2 to 3 days",
+ "months": "June to September",
+ "level": "Moderate",
+ "town": "Chilas",
+ "view": {
+  "overview": [
+   -60,
+   22,
+   15.4
+  ],
+  "look": [
+   -0.3,
+   1.63,
+   -0.45
+  ],
+  "scale": 0.75
+ },
+ "peaks": [
+  [
+   "nanga",
+   0,
+   7.5
+  ]
+ ],
+ "stops": [
+  {
+   "k": 0,
+   "n": "Raikot Bridge",
+   "t": "The bridge carries the Karakoram Highway over the Indus. Leave your own car here: only local jeeps may drive the track up to the meadows.",
+   "c": [
+    0,
+    1.98,
+    0.87,
+    0.34
+   ]
+  },
+  {
+   "k": 13.9,
+   "n": "Tato",
+   "t": "The last village on the jeep track. The road here is narrow gravel, cut into the side of the gorge.",
+   "c": [
+    1,
+    4.23,
+    0.59,
+    0.64
+   ]
+  },
+  {
+   "k": 16.2,
+   "n": "End of the jeep track",
+   "t": "The jeeps stop and the walk begins. It climbs through pine forest for two to three hours. Some visitors hire a porter or a horse here.",
+   "c": [
+    0,
+    4.23,
+    0.59,
+    0.64
+   ]
+  },
+  {
+   "k": 21.3,
+   "n": "Fairy Meadows",
+   "t": "Grass, pines and a full view of the Raikot face of Nanga Parbat. Many visitors stay here and go no further, and it is worth the trip on its own.",
+   "c": [
+    -3,
+    4.23,
+    0.59,
+    0.64
+   ]
+  },
+  {
+   "k": 25.2,
+   "n": "Beyal Camp",
+   "t": "An hour or more of gently rising forest path from the meadows, past streams and herders’ huts. Quieter than Fairy Meadows, with simple places to stay.",
+   "c": [
+    -5,
+    5.29,
+    1.06,
+    0.81
+   ]
+  },
+  {
+   "k": 26.8,
+   "n": "Raikot Glacier viewpoint",
+   "t": "The trees end and the glacier fills the valley below you. A good place to turn back if the weather or your legs say so.",
+   "c": [
+    -5,
+    5.29,
+    1.06,
+    0.81
+   ]
+  },
+  {
+   "k": 29.47,
+   "n": "Nanga Parbat base camp",
+   "t": "The end of the trail, below more than 4,000 m of snow and rock. The mountain fills the whole sky to the south.",
+   "c": [
+    0,
+    5.29,
+    1.06,
+    0.81
+   ]
+  }
+ ],
+ "story": {
+  "h": "The meadow and the wall",
+  "p": [
+   "Nanga Parbat stands alone at the western end of the Himalaya. From Raikot Bridge at about 1,190 m to the summit at 8,126 m, the land rises almost 7,000 m in under 30 km.",
+   "What makes this trip special is how close you can get without being a climber. A jeep and half a day on foot bring you to grass and pine trees with an 8,000 m peak in front of your tent."
+  ]
+ },
+ "travel": [
+  {
+   "h": "Getting there",
+   "t": "Raikot Bridge is on the Karakoram Highway, about 80 km from Gilgit. Buses between Islamabad and Gilgit can drop you there. From the bridge you must take a local jeep."
+  },
+  {
+   "h": "Best time",
+   "t": "June to September is the most reliable. Late May and early October are quieter, but colder, and snow can block the upper trail or the jeep road. July and August are the busiest."
+  },
+  {
+   "h": "How hard it is",
+   "t": "No climbing skill is needed. The walk to the meadows takes two to three hours. Base camp and back from Fairy Meadows is a full day of about eight hours, steeper and rockier after Beyal."
+  },
+  {
+   "h": "Permits and checks",
+   "t": "You register with the police at the bridge. Foreign visitors have often been given an armed escort. We found no trekking permit rule for this route, so ask in Chilas or Gilgit before you go."
+  }
+ ],
+ "safety": [
+  "The jeep road is narrow, with a long drop on one side. If a driver or a vehicle worries you, wait for another.",
+  "Stay off the glacier. The normal route follows the rocks beside it and does not cross the ice.",
+  "Clouds often cover the mountain in the afternoon. Start early for base camp.",
+  "Filter or treat stream water before you drink it."
+ ],
+ "qa": [
+  {
+   "q": "Can I visit only Fairy Meadows?",
+   "a": "Yes, and most people do. It is about 5 km on foot from the end of the jeep track."
+  },
+  {
+   "q": "Can I drive my own car up?",
+   "a": "No. Only local jeeps are allowed on the track from Raikot Bridge."
+  },
+  {
+   "q": "Do I need a guide?",
+   "a": "The path to the meadows and Beyal is well used. For base camp a local guide is wise, because the last part crosses loose rock that changes."
+  }
+ ],
+ "sources": [
+  {
+   "what": "Route, jeeps, police and times",
+   "url": "https://againstthecompass.com/en/fairy-meadows-trek-nanga-parbat-base-camp/",
+   "who": "Against the Compass"
+  },
+  {
+   "what": "Season, Beyal and the glacier path",
+   "url": "https://www.bucketlistly.blog/posts/fairy-meadows-hiking-nanga-parbat-base-camp-pakistan",
+   "who": "BucketListly"
+  },
+  {
+   "what": "Background",
+   "url": "https://en.wikipedia.org/wiki/Fairy_Meadows",
+   "who": "Wikipedia"
+  }
+ ],
+ "how": "16 km by jeep, 13 km on foot"
+}

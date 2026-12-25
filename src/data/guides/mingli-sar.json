@@ -1,0 +1,179 @@
+{
+ "title": "Shimshal Pass and Mingli Sar",
+ "route": "Shimshal to Shimshal Pass, below Mingli Sar",
+ "type": "Guided trek",
+ "summit": false,
+ "ends": "Shimshal Pass",
+ "intro": "From the highest village in Hunza to the yak pastures of the Pamir, where Mingli Sar rises straight from the grass.",
+ "desc": "Walk from Shimshal to Shimshal Pass below Mingli Sar in 3D: gorges, bridges and yak pastures, with heights, distances, permits and safety notes.",
+ "time": "About 2 weeks",
+ "months": "June to September",
+ "level": "Hard",
+ "town": "Shimshal, Hunza",
+ "view": {
+  "overview": [
+   -97,
+   9.5,
+   2.85
+  ],
+  "look": [
+   -0.51,
+   -0.17,
+   0.1
+  ],
+  "scale": 0.6
+ },
+ "peaks": [
+  [
+   "mingli-sar",
+   0,
+   8
+  ]
+ ],
+ "stops": [
+  {
+   "k": 0,
+   "n": "Shimshal",
+   "t": "The last village, at over 3,000 m. Its people are Wakhi and are known across Pakistan for their mountaineers.",
+   "c": [
+    -91,
+    1.31,
+    0.35,
+    0.21
+   ]
+  },
+  {
+   "k": 10.3,
+   "n": "The first high shoulder",
+   "t": "The path leaves the river and climbs to about 3,700 m to get around the gorge.",
+   "c": [
+    -97,
+    0.99,
+    0.27,
+    0.15
+   ]
+  },
+  {
+   "k": 16.96,
+   "n": "Wuch Furzin bridge",
+   "t": "A deep, dry gorge and a small bridge. The path climbs hard on the other side.",
+   "c": [
+    -93,
+    0.99,
+    0.27,
+    0.15
+   ]
+  },
+  {
+   "k": 22.66,
+   "n": "Purien-e Ben",
+   "t": "A camp at almost 4,000 m. The worst of the gorges is now behind you.",
+   "c": [
+    -92,
+    0.99,
+    0.27,
+    0.15
+   ]
+  },
+  {
+   "k": 34.4,
+   "n": "Shuijerab",
+   "t": "Stone huts at about 4,360 m, used by Shimshal’s herders in summer. The valley opens and turns green.",
+   "c": [
+    -91,
+    0.99,
+    0.27,
+    0.15
+   ]
+  },
+  {
+   "k": 39.14,
+   "n": "Shimshal Pass camp",
+   "t": "Wide grass, yaks and a lake nearby. Mingli Sar stands just to the north.",
+   "c": [
+    -153,
+    0.99,
+    0.34,
+    0.16
+   ]
+  },
+  {
+   "k": 41.2,
+   "n": "Shimshal Pass",
+   "t": "About 4,730 m, on a rolling plain rather than a sharp pass. Climbers go on from here to Mingli Sar base camp. This guide stops at the pass.",
+   "c": [
+    -178,
+    0.99,
+    0.34,
+    0.16
+   ]
+  }
+ ],
+ "story": {
+  "h": "The summer road of the yaks",
+  "p": [
+   "Every year the herders of Shimshal walk this route with their yaks, goats and sheep to the high pastures around the pass. A festival is held there in late July or early August.",
+   "Mingli Sar, 6,050 m on most lists and 5,931 m on some, is known as one of the friendlier 6,000 m peaks. Teams usually climb it in a day from a base camp near the pass. We do not draw that climb, because no trail is mapped and the upper mountain is snow and ice."
+  ]
+ },
+ "travel": [
+  {
+   "h": "Getting there",
+   "t": "A jeep road leaves the Karakoram Highway near Passu and follows the gorge to Shimshal village. It is 56 km, or about three hours from Passu."
+  },
+  {
+   "h": "Best time",
+   "t": "June to September."
+  },
+  {
+   "h": "How hard it is",
+   "t": "Strenuous: long days of six to nine hours, steep loose slopes, bridges and height. Operators plan about four days to the pass, and 16 to 23 days in all from Islamabad."
+  },
+  {
+   "h": "Permits",
+   "t": "This is a restricted area. Operators say a trekking permit and security clearance take 30 to 45 days, and advise applying 60 days ahead."
+  }
+ ],
+ "safety": [
+  "Go with a Shimshal guide and porters. Help is days away.",
+  "Some paths cross steep, loose slopes above the river. Do not hurry them.",
+  "The pass is at 4,730 m. Take rest days on the way up.",
+  "The climb of Mingli Sar needs ice axe, crampons and an experienced leader."
+ ],
+ "qa": [
+  {
+   "q": "Can a trekker climb Mingli Sar?",
+   "a": "With a guide, the right equipment and time to get used to the height, fit trekkers have done it. It is still a 6,000 m snow peak."
+  },
+  {
+   "q": "Why does the guide stop at the pass?",
+   "a": "That is where the mapped trail ends. A made-up line on a snow peak could get someone hurt."
+  },
+  {
+   "q": "Is it Mingli, Minglig or Minglik Sar?",
+   "a": "All three spellings are used for the same mountain."
+  }
+ ],
+ "sources": [
+  {
+   "what": "Permits, days and difficulty",
+   "url": "https://atp.com.pk/tour/shimshal-minglik-sar/",
+   "who": "Adventure Tours Pakistan"
+  },
+  {
+   "what": "Stages and heights",
+   "url": "https://www.nazirsabir.com/trekking/shimshal/",
+   "who": "Nazir Sabir Expeditions"
+  },
+  {
+   "what": "Village and festival",
+   "url": "https://en.wikipedia.org/wiki/Shimshal",
+   "who": "Wikipedia"
+  },
+  {
+   "what": "Trekking rules",
+   "url": "https://saltorosummits.com/trekking-rules-and-regulations-in-pakistan/",
+   "who": "Saltoro Summits"
+  }
+ ]
+}

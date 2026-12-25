@@ -3,8 +3,10 @@ import Base from '../layouts/Base.astro';
 import Directory from '../components/Directory.astro';
 import PeakMap from '../components/PeakMap.astro';
 import { BY, PEAKS, peakUrl, fmt } from '../lib/peaks';
-import { FEATURED, TRIP } from '../data/guides';
+import { FEATURED } from '../data/guides';
+import { CARD_BY, CARDS } from '../lib/guides';
 import Urdu from '../components/Urdu.astro';
+import { SITE_NAME, organization } from '../lib/site';
 import UR from '../data/urdu-text.json';
 
 const RANGES = [['', 'All Pakistan'], ['Karakoram', 'Karakoram'], ['Himalaya', 'Himalaya'], ['Hindu Kush', 'Hindu Kush'], ['South and west', 'South and west']];
@@ -12,11 +14,13 @@ const RANGES = [['', 'All Pakistan'], ['Karakoram', 'Karakoram'], ['Himalaya', '
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'Peaks of Pakistan',
+  name: SITE_NAME,
+  url: Astro.site!.href,
+  publisher: organization,
   description: '3D route guides and terrain models for the mountains of Pakistan.',
 };
 ---
-<Base title="Peaks of Pakistan: 3D route guides to Pakistan’s mountains" description={`Walk real mountain terrain in 3D before you go. ${PEAKS.length} peaks from K2 to the Margalla Hills, and full route guides to K2 base camp and Makra Peak.`} jsonld={jsonld}>
+<Base title="Peaks of Pakistan: 3D route guides to Pakistan’s mountains" description={`Walk real mountain terrain in 3D before you go. ${PEAKS.length} peaks from K2 to the Margalla Hills, and ${CARDS.length} walks in 3D, from Miranjani to K2 base camp.`} jsonld={jsonld}>
   <div id="map"><div class="wrap">
     <div class="mside">
       <h1>Pakistan’s peaks</h1><Urdu class="ur-big" text={UR.hero} place="hero" />
@@ -27,7 +31,7 @@ const jsonld = {
           <button type="button" data-g={g} aria-pressed={i ? 'false' : 'true'}>{label}<small>{g ? PEAKS.filter((p) => p.g === g).length : PEAKS.length}</small></button>
         ))}
       </div>
-      <p class="key"><i></i>Full route guide<i class="p"></i>3D model</p>
+      <p class="key"><i></i>Walk in 3D<i class="p"></i>3D model</p>
     </div>
     <PeakMap />
   </div></div>
@@ -40,16 +44,17 @@ const jsonld = {
 
   <div id="feat"><div class="wrap">
     <Urdu class="ur-k" text={UR.featured} place="section" /><h2>Featured peaks</h2>
-    <p>The peaks people actually go to, from a hilltop near the road to the K2 base camp trek. Each one opens in 3D.</p>
+    <p>The peaks people actually go to, from a hilltop near the road to the K2 base camp trek. Each one has a full guide: walk the route in 3D, then plan the trip.</p>
     <div class="fgrid" id="fgrid">
       {FEATURED.map((id) => (
         <a class="fcard" href={peakUrl(id)} data-track="featured_card" data-id={id}>
           <canvas width="480" height="300" data-k={id} aria-hidden="true"></canvas>
-          <em class="chip">{fmt(BY[id].e)} m</em><b class="type">{TRIP[id][0]}</b><h3 class="pill">{BY[id].n}</h3>
+          <em class="chip">{fmt(BY[id].e)} m</em><b class="type">{CARD_BY[id].type}</b><h3 class="pill">{BY[id].n}</h3>
         </a>
       ))}
     </div>
-    <p class="fine center" style="margin-top:28px">Heights come from terrain data. Access depends on weather and road conditions.</p>
+    <p class="center" style="margin-top:28px"><a class="btn" href="/guides/">Compare all {CARDS.length} guides</a></p>
+    <p class="fine center" style="margin-top:18px">Heights come from terrain data. Access depends on weather and road conditions.</p>
   </div></div>
 
   <Directory />

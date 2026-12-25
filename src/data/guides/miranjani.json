@@ -1,0 +1,157 @@
+{
+ "title": "Miranjani",
+ "route": "Nathia Gali to the summit",
+ "type": "Day hike",
+ "summit": true,
+ "ends": "Summit",
+ "intro": "The highest hill in the Galyat, and a real mountain walk you can do in a day from Islamabad. Forest nearly all the way, then open sky.",
+ "desc": "Walk the Miranjani trail from Nathia Gali to the 2,992 m summit in 3D, with every stop, its height, walking times, best months and safety notes.",
+ "time": "Half a day",
+ "months": "August and September",
+ "level": "Moderate",
+ "town": "Nathia Gali",
+ "view": {
+  "overview": [
+   -160,
+   7,
+   2.94
+  ],
+  "look": [
+   0.8,
+   1.37,
+   0.72
+  ],
+  "scale": 0.9
+ },
+ "peaks": [
+  [
+   "miranjani",
+   0,
+   4.2
+  ],
+  [
+   "mushkpuri",
+   4.3,
+   6
+  ]
+ ],
+ "stops": [
+  {
+   "k": 0,
+   "n": "Trailhead, Nathia Gali",
+   "t": "The path leaves the road near Governor House and the old church. Fill your bottles before you start: there is no water on the way.",
+   "c": [
+    -160,
+    2.15,
+    0.75,
+    0.35
+   ]
+  },
+  {
+   "k": 1.43,
+   "n": "Into the forest",
+   "t": "A steady climb under tall trees. The path is clear and well trodden.",
+   "c": [
+    -174,
+    2.15,
+    0.75,
+    0.35
+   ]
+  },
+  {
+   "k": 2.87,
+   "n": "The ridge",
+   "t": "The slope eases and then steepens again. Gaps in the trees start to show how high you have come.",
+   "c": [
+    -196,
+    2.86,
+    1.26,
+    0.49
+   ]
+  },
+  {
+   "k": 3.7,
+   "n": "The last climb",
+   "t": "The trail from Thandiani joins near here. The trees thin out and the top is close.",
+   "c": [
+    -219,
+    2.15,
+    0.75,
+    0.35
+   ]
+  },
+  {
+   "k": 4.48,
+   "n": "Miranjani summit",
+   "t": "An open grassy top at 2,992 m, the highest point in the Galyat. Mushkpuri, the second highest, is the hill to the south.",
+   "c": [
+    -375,
+    2.8,
+    1.1,
+    0.1
+   ]
+  }
+ ],
+ "story": {
+  "h": "The roof of the Galyat",
+  "p": [
+   "The Galyat are the forested hills between Murree and Abbottabad, named after the “gali”, or passes, that most of the towns sit on. Miranjani is the highest of them all.",
+   "It is inside the Ayubia National Park area, about 80 km north of Islamabad. That makes it one of the easiest places in Pakistan to stand on a summit and feel you have earned it."
+  ]
+ },
+ "travel": [
+  {
+   "h": "Getting there",
+   "t": "Drive to Nathia Gali, about 80 km north of Islamabad. The trail starts a few minutes from the town, near Governor House."
+  },
+  {
+   "h": "Best time",
+   "t": "August and September are the months most often recommended. In winter the snow on the trail can be knee deep."
+  },
+  {
+   "h": "How hard it is",
+   "t": "About 4.5 km up, with a little over 600 m of climbing. Guides give two to three and a half hours to the top. Fast hikers take less."
+  },
+  {
+   "h": "Permits and fees",
+   "t": "We found no permit rule for this walk. There may be a small national park entry fee. Ask at the park gate or your hotel."
+  }
+ ],
+ "safety": [
+  "There is no water on the trail. Carry at least 1.5 litres each.",
+  "Thunderstorms build quickly in the monsoon. Leave the open summit if you hear thunder.",
+  "Snow hides the path in winter. Go with someone who knows it.",
+  "Start early enough to be back in the trees well before dark."
+ ],
+ "qa": [
+  {
+   "q": "How long is the walk?",
+   "a": "The mapped trail is 4.5 km one way. Most guides allow two to three and a half hours up."
+  },
+  {
+   "q": "Is it good for beginners?",
+   "a": "Yes, if you are used to walking uphill. There is no climbing, but it is steep in places. Mushkpuri next door is shorter."
+  },
+  {
+   "q": "Can I walk on to Thandiani?",
+   "a": "A trail is mapped from Miranjani towards Thandiani. It is longer and quieter, so take a guide."
+  }
+ ],
+ "sources": [
+  {
+   "what": "Trail and best months",
+   "url": "https://graana.com/blog/a-guide-to-miranjani-top",
+   "who": "Graana"
+  },
+  {
+   "what": "Trail time and length",
+   "url": "https://travelpakistani.com/blogs/miranjani-trek---abbottabad/171",
+   "who": "Travel Pakistani"
+  },
+  {
+   "what": "Height and location",
+   "url": "https://en.wikipedia.org/wiki/Miranjani",
+   "who": "Wikipedia"
+  }
+ ]
+}

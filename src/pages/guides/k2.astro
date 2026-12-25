@@ -1,7 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import RouteGuide from '../../components/RouteGuide.astro';
+import MoreGuides from '../../components/MoreGuides.astro';
 import { BY, fmt } from '../../lib/peaks';
+import { breadcrumbs } from '../../lib/site';
 import { STOPS, PEAK_TAGS, KM, ROUTE, START_E, END_E, K2_E } from '../../data/k2';
 
 const p = BY.k2, km = Math.round(KM);
@@ -24,16 +26,18 @@ const jsonld = {
       geo: { '@type': 'GeoCoordinates', latitude: p.la, longitude: p.lo, elevation: `${K2_E} m` },
       containedInPlace: { '@type': 'Country', name: 'Pakistan' },
     },
+    breadcrumbs(Astro.site, [['Route guides', '/guides/'], ['K2 base camp', '/guides/k2/']]),
     { '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ],
 };
 ---
 <Base
-  title="K2 base camp trek in 3D: Askole to Concordia and K2 | Peaks of Pakistan"
+  title="K2 base camp trek in 3D: Askole to Concordia"
+  image="k2"
   description={`Walk the ${km} km K2 base camp trek in 3D, camp by camp: Askole, Paiju, Urdukas, Concordia and the foot of K2, with heights, distances and safety notes.`}
   ogTitle="K2 base camp trek in 3D"
   jsonld={jsonld}
-  nav="k2"
+  nav="guides"
 >
   <RouteGuide
     title="K2 base camp" urdu={p.u!} stops={STOPS} next={['/peaks/k2/', 'Turn K2 in 3D']}
@@ -58,4 +62,5 @@ const jsonld = {
       <li>Days, seasons and permits: <a href="https://www.cknp.org/k2-base-camp-trek-guide/">Central Karakoram National Park</a>, <a href="https://en.wikivoyage.org/wiki/K2_base_camp_trek">Wikivoyage</a> and <a href="https://www.dawn.com/news/2026057">Dawn</a>.</li>
       <li>Altitude advice: <a href="https://www.nhs.uk/conditions/altitude-sickness/">NHS guidance on altitude sickness</a>.</li></ul></div>
   </div>
+  <MoreGuides id="k2" />
 </Base>
