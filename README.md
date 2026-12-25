@@ -8,8 +8,9 @@
 |---|---|---|
 | Home: 3D hero, featured peaks, map and search | `/` | 1 |
 | Directory: map, filters and the full list | `/peaks/` | 1 |
-| Peak pages: turnable 3D model, facts, nearest peaks; the 119 peaks without a walk also have their story, why there is none, and how to reach the area | `/peaks/<id>/` | 174 |
+| Peak pages: turnable 3D model, facts, nearest peaks; the 119 peaks without a walk also say why there is none and how to reach the area | `/peaks/<id>/` | 174 |
 | Route guides: scroll-driven 3D walk with profile and stops | `/guides/`, `/guides/<id>/` | 14 full guides, 41 walks towards other peaks, and a list |
+| Tours from the air, for the peaks without a walk | `/tours/<id>/` | 119 |
 | About and credits | `/about/` | 1 |
 | Not found | `/404.html` | 1 |
 
@@ -75,6 +76,9 @@ The Vercel Hobby plan is for non-commercial use. The A/B event receiver in `func
 | `src/data/guides/`, `src/data/routes/` | Text and trail of each route guide |
 | `src/data/approaches.json`, `src/data/walks.json` | Mapped walks towards the other peaks, or why there is none. Written by `scripts/approaches.py`; do not edit by hand |
 | `src/data/regions.json`, `src/data/stories.json` | Travel facts for each area and the story of each peak, with sources |
+| `src/data/tours.json` | Flights over the peaks without a walk. Written by `scripts/tours.py`; do not edit by hand |
+| `src/lib/tours.ts` | Text and stops of each tour |
+| `src/lib/daylight.ts` | The 24-hour light of the guides: sunrise at 6, sunset at 18, then moonlight |
 | `src/lib/approach.ts` | Puts those together into guides and peak page text |
 | `src/lib/guides.ts` | Guide types, cards and the "Where to next?" picks |
 | `src/data/makra.ts` | Makra Peak stops and texts |
@@ -112,7 +116,7 @@ A trail follows mapped ways only. If the last part is not mapped, set `guess` in
 - in Balochistan, where visitors need police permission
 - above 5,100 m, or where the nearest mapped path is too short or too far away
 
-The first folder holds Overpass extracts (`way[highway]`, places, camps, passes and viewpoints, with `out tags geom`), one JSON file per area. The second holds `ne_10m_admin_0_boundary_lines_land.json` and `..._disputed_areas.json` from Natural Earth. When a peak gets a full guide, add it to `WRITTEN` and run the script again.
+The first folder holds Overpass extracts (`way[highway]`, places, camps, passes and viewpoints, with `out tags geom`), one JSON file per area. The second holds `ne_10m_admin_0_boundary_lines_land.json` and `..._disputed_areas.json` from Natural Earth. When a peak gets a full guide, add it to `WRITTEN` and run the script again. Then run `python scripts/tours.py`, which makes a tour from the air for every peak still without a walk. A tour is a straight flight, never a path: nothing is drawn on the ground.
 
 ## A/B test: Urdu typeface
 

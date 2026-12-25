@@ -31,7 +31,7 @@ const jsonld = {
           <button type="button" data-g={g} aria-pressed={i ? 'false' : 'true'}>{label}<small>{g ? PEAKS.filter((p) => p.g === g).length : PEAKS.length}</small></button>
         ))}
       </div>
-      <p class="key"><i></i>Walk in 3D<i class="p"></i>3D model</p>
+      <p class="key"><i></i>Walk in 3D<i class="p"></i>3D tour from the air</p>
     </div>
     <PeakMap />
   </div></div>
@@ -53,7 +53,7 @@ const jsonld = {
         </a>
       ))}
     </div>
-    <p class="center" style="margin-top:28px"><a class="btn" href="/guides/">Compare all {CARDS.length} guides</a></p>
+    <p class="center" style="margin-top:28px"><a class="btn" href="/guides/">See all {PEAKS.length} guides</a></p>
     <p class="fine center" style="margin-top:18px">Heights come from terrain data. Access depends on weather and road conditions.</p>
   </div></div>
 

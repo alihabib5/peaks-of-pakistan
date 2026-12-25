@@ -1,12 +1,13 @@
 ---
 import GuideCard from './GuideCard.astro';
-import { CARDS, moreGuides } from '../lib/guides';
-const { id } = Astro.props as { id: string };
+import { PEAKS } from '../lib/peaks';
+import { moreGuides } from '../lib/guides';
+const { id, title = 'Where to next?' } = Astro.props as { id: string; title?: string };
 ---
 <div class="more"><div class="wrap">
-  <h2>Where to next?</h2>
+  <h2>{title}</h2>
   <div class="ggrid">{moreGuides(id).map((card) => <GuideCard card={card} />)}</div>
-  <a class="btn" href="/guides/">See all {CARDS.length} route guides</a>
+  <a class="btn" href="/guides/">See all {PEAKS.length} guides</a>
 </div></div>
 <script>
   import { reliefCards } from '../scripts/cards';

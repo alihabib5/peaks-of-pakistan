@@ -104,3 +104,9 @@ test('every peak page leads to a walk or explains why there is none, with source
 test('every picture card has the terrain it is drawn from', () => {
   bad([...new Set(pages.flatMap((p) => [...p.html.matchAll(/<canvas[^>]*data-k="([^"]+)"/g)].map((m) => m[1])))].filter((id) => !existsSync(`${DIST}/terrain/card/${id}.webp`)));
 });
+
+test('every tour gives the reason for having no walk, with sources', () => {
+  const tours = pages.filter((p) => p.path.startsWith('/tours/'));
+  assert.ok(tours.length > 100);
+  bad(tours.filter((p) => !/No walk here|No mapped path yet/.test(p.html) || !/>Sources</.test(p.html)).map((p) => p.path));
+});

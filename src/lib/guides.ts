@@ -1,5 +1,5 @@
 // Everything the guide pages know about each route guide. Build-time only: client scripts must not import this file.
-import { BY, fmt } from './peaks';
+import { BY, WRITTEN, fmt } from './peaks';
 import * as makra from '../data/makra';
 import * as k2 from '../data/k2';
 import { WALKS, walkContent, walkRoute } from './approach';
@@ -64,9 +64,9 @@ export const TYPES: [type: string, heading: string, line: string][] = [
 const SAME: Record<string, string> = { 'Guided climb': 'Guided trek', 'Drive and walk': 'Day hike' };
 export const groupOf = (type: string) => SAME[type] ?? type;
 
-// Three guides to read next: the same kind of trip first, then the closest mountains.
+// Three guides to read next: the same kind of trip first, then the closest mountains. A peak without a walk gets the closest full guides.
 export const moreGuides = (id: string, n = 3) => {
-  const me = CARD_BY[id], far = (c: GuideCard) => Math.hypot(BY[c.id].la - BY[id].la, BY[c.id].lo - BY[id].lo);
-  const rank = (c: GuideCard) => (groupOf(c.type) === groupOf(me.type) ? 0 : 100) + far(c);
+  const me: GuideCard | undefined = CARD_BY[id], far = (c: GuideCard) => Math.hypot(BY[c.id].la - BY[id].la, BY[c.id].lo - BY[id].lo);
+  const rank = (c: GuideCard) => ((me ? groupOf(c.type) === groupOf(me.type) : WRITTEN.has(c.id)) ? 0 : 100) + far(c);
   return CARDS.filter((c) => c.id !== id).sort((a, b) => rank(a) - rank(b)).slice(0, n);
 };
