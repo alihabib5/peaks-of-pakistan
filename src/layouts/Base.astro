@@ -1,17 +1,30 @@
 ---
+import '@fontsource/anton/latin-400.css';
+import '@fontsource/anton/latin-ext-400.css';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/cormorant-garamond/latin-500-italic.css';
+import '@fontsource/noto-nastaliq-urdu/arabic-500.css';
+import '@fontsource/noto-nastaliq-urdu/arabic-700.css';
+import anton from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import '../styles/global.css';
+import { SITE_NAME, MAKER, pageTitle } from '../lib/site';
 import { URDU_FONT_MODE as urMode } from '../data/ab';
 
 interface Props {
   title: string;
   description: string;
   ogTitle?: string;
+  image?: string; // share picture in public/og, without .jpg
+  imageAlt?: string;
   jsonld?: object;
-  nav?: 'peaks' | 'k2' | 'makra' | 'about';
+  nav?: 'peaks' | 'guides' | 'about';
   noindex?: boolean;
 }
-const { title, description, ogTitle, jsonld, nav, noindex } = Astro.props;
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const { title, description, ogTitle, image = 'home', imageAlt = 'K2 in 3D', jsonld, nav, noindex } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const picture = new URL(`/og/${image}.jpg`, Astro.site).href;
+const verification = import.meta.env.GOOGLE_SITE_VERIFICATION; // optional: Google Search Console's HTML tag code
 const cur = (k: string) => (nav === k ? 'page' : undefined);
 ---
 <!DOCTYPE html>
@@ -21,37 +34,45 @@ const cur = (k: string) => (nav === k ? 'page' : undefined);
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <!-- Urdu typeface: fixed by URDU_FONT_MODE, or split 50/50 in test mode, before first paint. ?ur=a or ?ur=b previews one. -->
   <script is:inline define:vars={{ urMode }}>(function(){var d=document.documentElement,v;try{var q=new URLSearchParams(location.search).get("ur");if(q==="a"||q==="b")v=q;else if(urMode!=="test")v=urMode;else{v=localStorage.getItem("ab_urdu_font");if(v!=="a"&&v!=="b")v=Math.random()<.5?"a":"b";localStorage.setItem("ab_urdu_font",v)}}catch(e){v=v||(urMode==="test"?"a":urMode)}d.dataset.ur=v;d.dataset.abtest=urMode==="test"&&!q?"on":""})()</script>
-  <title>{title}</title>
+  <title>{pageTitle(title)}</title>
   <meta name="description" content={description}>
   {noindex && <meta name="robots" content="noindex">}
-  {canonical && <link rel="canonical" href={canonical}>}
+  {!noindex && <link rel="canonical" href={canonical}>}
+  {verification && <meta name="google-site-verification" content={verification}>}
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content={SITE_NAME}>
+  <meta property="og:locale" content="en_US">
   <meta property="og:title" content={ogTitle ?? title}>
   <meta property="og:description" content={description}>
-  {canonical && <meta property="og:url" content={canonical}>}
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={picture}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content={imageAlt}>
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#123b33">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@100..125,400..800&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap">
-  {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href={anton} crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href={archivo} crossorigin>
+  {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld).replace(/</g, '\\u003c')} />}
   <slot name="head" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header><div class="wrap"><a class="brand" href="/">Peaks of Pakistan</a>
-    <nav class="row" style="gap:28px" aria-label="Main">
+    <button type="button" class="menu" popovertarget="nav">Menu</button>
+    <nav id="nav" popover aria-label="Main">
       <a href="/peaks/" aria-current={cur('peaks')}>All peaks</a>
-      <a href="/guides/k2/" aria-current={cur('k2')}>K2 guide</a>
-      <a href="/guides/makra/" aria-current={cur('makra')}>Makra guide</a>
+      <a href="/guides/" aria-current={cur('guides')}>Route guides</a>
       <a href="/about/" aria-current={cur('about')}>About</a>
     </nav></div></header>
   <main id="main"><slot /></main>
   <footer><div class="wrap">
     <div><strong>Peaks of Pakistan</strong><p>3D route guides to the mountains of Pakistan. The 3D views are illustrations: never navigate with them.</p>
-      <nav aria-label="Footer"><a href="/peaks/">All peaks</a><a href="/guides/k2/">K2 guide</a><a href="/guides/makra/">Makra guide</a><a href="/about/">About and credits</a></nav>
-      <p class="made">Developed by The Kashkol Company. Follow them on <a href="https://www.linkedin.com/company/145583800/">LinkedIn</a> and <a href="https://www.instagram.com/thekashkolcompany/">Instagram</a>.</p></div>
-    <p>Elevation: Mapzen terrain tiles, with SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; for K2, Copernicus DEM, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Trail: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Peak list: Wikidata and Wikipedia. The map shows relief only and does not mark any border.</p>
+      <nav aria-label="Footer"><a href="/peaks/">All peaks</a><a href="/guides/">Route guides</a><a href="/about/">About and credits</a></nav>
+      <p class="made">Developed by {MAKER.name}. Follow them on <a href={MAKER.linkedin}>LinkedIn</a> and <a href={MAKER.instagram}>Instagram</a>.</p></div>
+    <p>Elevation: Mapzen terrain tiles, with SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; for K2 and the full route guides except Makra, Copernicus DEM, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Trails: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Peak list: Wikidata and Wikipedia. The map shows relief only and does not mark any border.</p>
   </div></footer>
   <script>import '../scripts/ab';</script>
 </body>

@@ -7,7 +7,7 @@ import Urdu from './Urdu.astro';
 interface Stop { k: number; n: string; t: string; e: number; c: [number, number, number, number?] }
 interface Props {
   title: string;
-  urdu: string;
+  urdu?: string;
   intro: string;
   stops: Stop[];
   next: [string, string]; // link and label on the last card
@@ -20,6 +20,7 @@ interface Props {
     look?: [number, number, number]; // what the opening camera looks at
     scale?: number; // size of the trail and marker, for models that cover more ground
     tod?: number; // opening time of day
+    guess?: number; // km from which the line is an estimate, not a mapped trail
     peaks?: { id: string; show: [number, number] }[]; // peaks named in the scene between two stops
   };
 }
@@ -47,11 +48,11 @@ const svg18 = (d: string) => `<svg width="18" height="18" viewBox="0 0 20 20" fi
     </div>
   </div>
   <div id="steps">
-    <section class="step" id="s0"><div><h1>{title}</h1><Urdu text={urdu} place="guide" style="text-align:left" /><p>{intro}</p><div class="row" style="margin-top:18px"><button type="button" class="btn" id="play" data-track="guide_play">Play the route</button></div></div></section>
+    <section class="step" id="s0"><div><h1>{title}</h1>{urdu && <Urdu text={urdu} place="guide" style="text-align:left" />}<p>{intro}</p>{data.guess && <p class="fine guess"><i></i>Dashed line: estimated, not a mapped trail</p>}<div class="row" style="margin-top:18px"><button type="button" class="btn" id="play" data-track="guide_play">Play the route</button></div></div></section>
     {stops.map((s, i) => (
       <section class="step" id={`s${i + 1}`}><div>
         <h2>{s.n}</h2><div class="big" style="margin-top:12px">{fmt(s.e)} m</div>
-        <span class="fine">{i ? `${s.k.toFixed(1)} km from ${stops[0].n}` : 'Start of the walk'}</span>
+        <span class="fine">{i ? `${s.k.toFixed(1)} km from ${stops[0].n === 'Start' ? 'the start' : stops[0].n}` : 'Start of the walk'}</span>
         <p>{s.t}</p>
         {i === stops.length - 1 && <div class="row" style="margin-top:16px"><a class="btn alt" href={next[0]}>{next[1]}</a></div>}
       </div></section>

@@ -1,5 +1,6 @@
 import peaksJson from '../data/peaks.json';
 import terrainJson from '../data/terrain.json';
+import walks from '../data/walks.json';
 
 export interface Peak {
   id: string; // url slug
@@ -30,7 +31,10 @@ export const PEAKS = peaksJson as Peak[];
 export const TERRAIN = terrainJson as unknown as Record<string, TerrainMeta>;
 export const BY: Record<string, Peak> = Object.fromEntries(PEAKS.map((p) => [p.id, p]));
 
-export const GUIDES = new Set(['makra', 'k2']); // peaks with a finished route guide
+// Peaks whose guide was researched and written by hand, up to its goal
+export const WRITTEN = new Set(['makra', 'k2', 'nanga', 'miranjani', 'mushkpuri', 'pir-chinasi', 'tilla-jogian', 'ganga-choti', 'musa-ka-musalla', 'rakaposhi', 'rush', 'mingli-sar', 'khosar-gang', 'tirich']);
+// Every peak with a page under /guides/: the ones above, and the mapped walks towards other peaks (scripts/approaches.py)
+export const GUIDES = new Set([...WRITTEN, ...walks]);
 
 export const peakUrl = (p: Peak | string) => {
   const id = typeof p === 'string' ? p : p.id;

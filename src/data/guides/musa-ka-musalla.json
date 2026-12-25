@@ -1,0 +1,158 @@
+{
+ "title": "Musa ka Musalla",
+ "route": "Siran valley to the summit",
+ "type": "Longer trek",
+ "summit": true,
+ "ends": "Summit",
+ "intro": "Three days through river, forest and high pasture to a shrine at 4,080 m, where a shepherd named Musa is said to have prayed.",
+ "desc": "Walk the Musa ka Musalla trek from the Siran valley to the 4,080 m summit in 3D, with camps, heights, walking days, best months and safety notes.",
+ "time": "3 to 4 days",
+ "months": "June to September",
+ "level": "Challenging",
+ "town": "Shinkiari and Mansehra",
+ "view": {
+  "overview": [
+   -125,
+   11,
+   4.62
+  ],
+  "look": [
+   0.15,
+   0.73,
+   1.51
+  ],
+  "scale": 0.85
+ },
+ "peaks": [
+  [
+   "musa-ka-musalla",
+   0,
+   4.6
+  ]
+ ],
+ "stops": [
+  {
+   "k": 0,
+   "n": "End of the valley track",
+   "t": "The track from Manda Gucha, in the upper Siran valley, ends near here. Porters and guides can be found in Manda Gucha.",
+   "c": [
+    -125,
+    2.45,
+    0.49,
+    0.37
+   ]
+  },
+  {
+   "k": 3.1,
+   "n": "Leaving the river",
+   "t": "So far the path has stayed close to the water. Now it turns uphill, and it does not really stop until the top.",
+   "c": [
+    -128,
+    2.45,
+    0.34,
+    0.37
+   ]
+  },
+  {
+   "k": 6.15,
+   "n": "Khori meadow",
+   "t": "The usual camp, also written Khodi, at about 2,935 m. Herders bring their animals up here in summer.",
+   "c": [
+    -119,
+    2.45,
+    0.66,
+    0.38
+   ]
+  },
+  {
+   "k": 7.25,
+   "n": "Gali",
+   "t": "The pass on the ridge. Some groups camp here instead, to shorten the summit day.",
+   "c": [
+    -119,
+    1.84,
+    0.5,
+    0.29
+   ]
+  },
+  {
+   "k": 9.35,
+   "n": "First shrine",
+   "t": "Steep grass and rock lead to a first shrine, the Pehli Ziyarat, at about 3,935 m. The summit is just ahead.",
+   "c": [
+    -95,
+    2.2,
+    0.95,
+    0.12
+   ]
+  },
+  {
+   "k": 9.65,
+   "n": "Musa ka Musalla summit",
+   "t": "4,080 m, with a shrine on top. The Kaghan valley is on one side and the Siran valley on the other.",
+   "c": [
+    -35,
+    2.5,
+    1.1,
+    0.06
+   ]
+  }
+ ],
+ "story": {
+  "h": "The prayer mat of Musa",
+  "p": [
+   "The name means “the prayer mat of Musa”. The story says a shepherd called Musa used to pray on the summit. The shrine there is thought to be his, and local people honour him as a saint.",
+   "It is a serious step up from a day hike: about 2,100 m of climbing, two nights in a tent and thin air at the top. For many Pakistani hikers it is their first 4,000 m summit."
+  ]
+ },
+ "travel": [
+  {
+   "h": "Getting there",
+   "t": "From Mansehra go to Shinkiari, then up the Siran valley to Manda Gucha. A jeep takes you on towards Jacha, near the start of the walk."
+  },
+  {
+   "h": "Best time",
+   "t": "June to September. In winter it is a snow climb for experienced teams."
+  },
+  {
+   "h": "How hard it is",
+   "t": "No ropes, but long and steep. Most plans take three to four days: one to Khori or Gali, one for the summit, and one or two to come back."
+  },
+  {
+   "h": "Permits",
+   "t": "We found no permit rule for this trek. Ask the police or the forest office in the Siran valley, and leave your plan with someone."
+  }
+ ],
+ "safety": [
+  "Take a local guide. The paths split in the forest and the pastures, and our line is only approximate.",
+  "Leave the summit by midday. Storms are common in the afternoon.",
+  "Sleep at Khori or Gali before the summit so your body gets used to the height.",
+  "Carry a tent, warm clothes and food for an extra day."
+ ],
+ "qa": [
+  {
+   "q": "How high is it really?",
+   "a": "Sources give between 4,060 and 4,100 m. We use 4,080 m, and the terrain data agrees with it."
+  },
+  {
+   "q": "Is there another way up?",
+   "a": "Yes. There is also a route from Balakot, on the Kaghan side, by Nadi Bungalow."
+  },
+  {
+   "q": "Why are the distances different elsewhere?",
+   "a": "Operators list longer distances than the line on the map. Trust the times your guide gives you, not the kilometres."
+  }
+ ],
+ "sources": [
+  {
+   "what": "Camps, heights and season",
+   "url": "https://jasminetours.com/?p=2693",
+   "who": "Jasmine Tours"
+  },
+  {
+   "what": "Legend and other routes",
+   "url": "https://en.wikipedia.org/wiki/Musa_ka_Musalla",
+   "who": "Wikipedia"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+---
+// Route guides written as data: src/data/guides/<id>.json (text) and src/data/routes/<id>.json (trail),
+// and the walks towards other peaks, put together in src/lib/approach.ts.
+// K2 and Makra have pages of their own.
+import Base from '../../layouts/Base.astro';
+import RouteGuide from '../../components/RouteGuide.astro';
+import MoreGuides from '../../components/MoreGuides.astro';
+import { BY, fmt } from '../../lib/peaks';
+import { breadcrumbs } from '../../lib/site';
+import { CONTENT, ROUTES, CARD_BY, type GuideContent } from '../../lib/guides';
+
+export function getStaticPaths() {
+  return Object.entries(CONTENT).map(([id, guide]) => ({ params: { id }, props: { id, guide } }));
+}
+const { id, guide: g } = Astro.props as { id: string; guide: GuideContent };
+const p = BY[id], { route, guess } = ROUTES[id];
+const km = route.at(-1)![3], start = route[0][2], end = g.summit ? p.e : route.at(-1)![2];
+const heightAt = (k: number) => route.reduce((a, r) => (Math.abs(r[3] - k) < Math.abs(a[3] - k) ? r : a))[2];
+const stops = g.stops.map((s, i) => ({ ...s, e: i === g.stops.length - 1 ? end : heightAt(s.k) }));
+const high = Math.max(end, ...route.map((r) => r[2])) > 2500;
+
+const facts: [string, string][] = [
+  ['Start', `${stops[0].n === 'Start' ? '' : `${stops[0].n}, `}${fmt(start)} m`], [g.summit ? 'Summit' : 'Ends at', g.summit ? `${fmt(end)} m` : `${g.ends}, ${fmt(end)} m`],
+  ['Net gain', `${fmt(end - start)} m`], ['Distance', CARD_BY[id].far],
+  ['Usual length', g.time], ['Best months', g.months], ['Difficulty', g.level], ['Nearest town', g.town],
+];
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Mountain', name: p.n, ...(p.u ? { alternateName: p.u } : {}), description: g.desc,
+      geo: { '@type': 'GeoCoordinates', latitude: p.la, longitude: p.lo, elevation: `${p.e} m` },
+      containedInPlace: { '@type': 'Country', name: 'Pakistan' },
+    },
+    breadcrumbs(Astro.site, [['Route guides', '/guides/'], [g.title, `/guides/${id}/`]]),
+    { '@type': 'FAQPage', mainEntity: g.qa.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ],
+};
+---
+<Base title={`${g.title} in 3D: route guide`} description={g.desc} ogTitle={`${g.title} in 3D`} image={id} imageAlt={`${g.title} in 3D`} jsonld={jsonld} nav="guides">
+  <RouteGuide
+    title={g.title} urdu={p.u} stops={stops} next={[`/peaks/${id}/`, `Turn ${p.n} in 3D`]} intro={g.intro}
+    data={{ model: g.model ?? `${id}-trek`, route, km, end, ...g.view, ...(guess ? { guess } : {}), peaks: g.peaks.map(([pid, a, b]) => ({ id: pid, show: [a, b] })) }}
+  />
+  <div class="facts"><div class="wrap"><dl>{facts.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div></div>
+  <div class="story"><div class="wrap"><h2>{g.story.h}</h2><div>{g.story.p.map((t) => <p>{t}</p>)}</div></div></div>
+  <div class="wrap body">
+    <div class="full"><h2>The route, stop by stop</h2><ol class="stops">{stops.map((s) => <li><h3>{s.n}</h3><em>{fmt(s.e)} m</em><p>{s.t}</p></li>)}</ol></div>
+    <div class="full"><h2>Plan your trip</h2><dl class="plan">{g.travel.map(({ h, t }) => <div><dt>{h}</dt><dd>{t}</dd></div>)}</dl></div>
+    <div><h2>Before you go</h2><ul>
+      {g.safety.map((t) => <li>{t}</li>)}
+      {high && <li>Thin air can make you ill above about 2,500 m. If you get a bad headache or feel sick, stop climbing. If it gets worse, go down.</li>}
+      <li>This 3D view is an illustration. Do not navigate with it.</li></ul></div>
+    <div><h2>Questions</h2>
+      {g.qa.map(({ q, a }, i) => <details class="q" open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div class="full"><h2>Sources</h2><ul>
+      <li>Trail and places: mapped by <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.{guess && ' The dashed part is our own estimate from the shape of the land.'}</li>
+      <li>Terrain: {g.model ? 'open elevation data, listed on the ' : 'Copernicus DEM, a 30 m grid. '}{g.model && <a href="/about/">About page</a>}{g.model && '. '}Heights along the way are read from it, so they can differ a little from other guides.</li>
+      {g.sources.map((s) => <li>{s.what}: <a href={s.url}>{s.who}</a>.</li>)}
+      {high && <li>Altitude advice: <a href="https://www.nhs.uk/conditions/altitude-sickness/">NHS guidance on altitude sickness</a>.</li>}</ul></div>
+  </div>
+  <MoreGuides id={id} />
+</Base>

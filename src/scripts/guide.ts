@@ -1,6 +1,7 @@
 // Route guide: scroll drives the walker along the trail; profile chart, play, stop buttons and scene settings.
 import { TERRAIN, BY } from '../lib/peaks';
 import type { Settings, Engine, Tag } from './engine';
+import { openStage } from './stage';
 
 const $ = <E extends Element = HTMLElement>(s: string) => document.querySelector(s) as unknown as E;
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -18,6 +19,7 @@ interface GuideData {
   tod: number;
   look?: [number, number, number];
   scale?: number;
+  guess?: number; // km from which the line is an estimate
   stops: { k: number; n: string; e: number; c: [number, number, number, number?] }[];
   peaks?: { id: string; show: [number, number] }[];
   overview: [number, number, number];
@@ -39,13 +41,19 @@ export async function initGuide() {
     const w = ps.clientWidth || 600, h = ps.clientHeight || 90;
     PX = (k) => 8 + (k / KM) * (w - 16);
     PY = (e) => h - 14 - ((e - LO) / (HI - LO)) * (h - 26);
-    const pts = RT.map((r) => `${PX!(r[3]).toFixed(1)},${PY(r[2]).toFixed(1)}`).join(' ');
+    const line = (rows: typeof RT) => rows.map((r) => `${PX!(r[3]).toFixed(1)},${PY(r[2]).toFixed(1)}`).join(' ');
+    const pts = line(RT), at = D.guess ?? KM, mapped = line(RT.filter((r) => r[3] <= at)), guessed = D.guess ? line(RT.filter((r) => r[3] >= at)) : '';
+    // each stop can be tapped 22 px either side, but never past the middle to the next one
+    const mid = (i: number, j: number) => (ST[j] ? Math.abs(PX!(ST[i].k) - PX!(ST[j].k)) / 2 : 22);
+    const hit = (i: number) => [PX!(ST[i].k) - Math.min(22, mid(i, i - 1)), PX!(ST[i].k) + Math.min(22, mid(i, i + 1))];
     ps.innerHTML = `<defs><clipPath id="pc"><rect id="pr" x="0" y="-20" width="${w}" height="${h + 40}" transform-origin="0 0"/></clipPath></defs>`
       + `<polygon points="${PX(0)},${h - 14} ${pts} ${PX(KM)},${h - 14}" fill="#24343a"/>`
-      + `<polyline points="${pts}" fill="none" stroke="#d5e9e6" stroke-width="2"/>`
-      + `<polyline points="${pts}" fill="none" stroke="#ffa552" stroke-width="4" clip-path="url(#pc)"/>`
-      + ST.map((s, i) => `<g class="stopbtn" tabindex="0" role="button" aria-label="${s.n}, ${fmt(s.e)} metres" data-i="${i + 1}"><rect x="${PX!(s.k) - 22}" y="-6" width="44" height="${h + 6}" fill="transparent"/><circle cx="${PX!(s.k)}" cy="${PY(s.e)}" r="6" fill="#fff" stroke="#053c44" stroke-width="2"/></g>`).join('')
-      + `<circle id="pm" r="8" fill="#ffa552" stroke="#fff" stroke-width="2"/>`;
+      + `<polyline points="${mapped}" fill="none" stroke="#d5e9e6" stroke-width="2"/>`
+      + (guessed && `<polyline points="${guessed}" fill="none" stroke="#d5e9e6" stroke-width="2" stroke-dasharray="4 4"/>`)
+      + `<polyline points="${mapped}" fill="none" stroke="#ffa552" stroke-width="4" clip-path="url(#pc)"/>`
+      + (guessed && `<polyline points="${guessed}" fill="none" stroke="#ffa552" stroke-width="4" stroke-dasharray="4 4" clip-path="url(#pc)"/>`)
+      + ST.map((s, i) => [s, i, ...hit(i)] as const).map(([s, i, x0, x1]) => `<g class="stopbtn" tabindex="0" role="button" aria-label="${s.n}, ${fmt(s.e)} metres" data-i="${i + 1}"><rect x="${x0}" y="-6" width="${x1 - x0}" height="${h + 6}" fill="transparent"/><circle cx="${PX!(s.k)}" cy="${PY(s.e)}" r="6" fill="#fff" stroke="#053c44" stroke-width="2"/></g>`).join('')
+      + `<circle id="pm" pointer-events="none" r="8" fill="#ffa552" stroke="#fff" stroke-width="2"/>`;
     markProf(prog.k);
   }
   function markProf(k: number) {
@@ -147,17 +155,12 @@ export async function initGuide() {
 
   /* 3D */
   const stage = $('#gstage');
-  try {
-    const { createEngine, canWebGL, noWebGL } = await import('./engine');
-    if (!canWebGL()) { noWebGL(stage); return; }
+  await openStage(stage, D.model, async ({ createEngine }) => {
     G = createEngine(TERRAIN, BY, settings);
     await G.show('guide', D.model, stage, {
-      guide: { route: RT, km: KM, cams: [D.overview, ...ST.map((s) => s.c)], stops: ST, prog, look: D.look, scale: D.scale },
+      guide: { route: RT, km: KM, cams: [D.overview, ...ST.map((s) => s.c)], stops: ST, prog, look: D.look, scale: D.scale, guess: D.guess },
       tags: ST.map((s, i) => ({ label: s.n, html: `<b>${s.n}<span>${fmt(s.e)} m</span></b>`, km: s.k, i, onClick: () => goStep(i + 1) } as Tag))
         .concat((D.peaks ?? []).map(({ id, show }) => ({ label: BY[id].n, html: `<b>${BY[id].n}<span>${fmt(BY[id].e)} m</span></b>`, la: BY[id].la, lo: BY[id].lo, show }))),
     });
-  } catch (e) {
-    console.error(e);
-    stage.insertAdjacentHTML('beforeend', '<div class="load">3D is not available on this device. The written guide still works.</div>');
-  }
+  });
 }

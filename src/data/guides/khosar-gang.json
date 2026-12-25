@@ -1,0 +1,141 @@
+{
+ "title": "Khosar Gang",
+ "route": "Shigar valley towards base camp",
+ "type": "Guided climb",
+ "summit": false,
+ "ends": "End of the mapped path",
+ "intro": "A 6,000 m peak whose base camp is a day’s walk from a village road. This guide goes as far as a walker should, and stops there.",
+ "desc": "Walk from the Shigar valley up towards Khosar Gang base camp in 3D, with heights, distances, camps, best month, what the climb involves and safety notes.",
+ "time": "1 day to base camp",
+ "months": "July",
+ "level": "Hard; the summit is a climb",
+ "town": "Shigar and Skardu",
+ "view": {
+  "overview": [
+   -155,
+   13,
+   5.46
+  ],
+  "look": [
+   1.43,
+   0.86,
+   0.82
+  ],
+  "scale": 0.8
+ },
+ "peaks": [
+  [
+   "khosar-gang",
+   0,
+   5
+  ]
+ ],
+ "stops": [
+  {
+   "k": 0,
+   "n": "Shigar valley floor",
+   "t": "Fields and villages beside the river, at about 2,330 m. The track heads for the mountain wall.",
+   "c": [
+    -155,
+    5.52,
+    0.77,
+    0.84
+   ]
+  },
+  {
+   "k": 4.2,
+   "n": "End of the track",
+   "t": "The jeep track turns into a footpath and enters a narrow side valley.",
+   "c": [
+    -145,
+    4.42,
+    0.62,
+    0.67
+   ]
+  },
+  {
+   "k": 5.6,
+   "n": "The steep climb",
+   "t": "From here the path gains about 500 m in little more than a kilometre and a half.",
+   "c": [
+    -134,
+    3.53,
+    0.28,
+    0.53
+   ]
+  },
+  {
+   "k": 7.9,
+   "n": "End of the mapped path",
+   "t": "About 3,700 m, close to the height that sources give for base camp. Above here you need a leader, crampons and an ice axe.",
+   "c": [
+    -121,
+    3.53,
+    0.49,
+    0.53
+   ]
+  }
+ ],
+ "story": {
+  "h": "The mountain that shrank",
+  "p": [
+   "Khosar Gang, also called Koser Gunge, is often sold as a 6,400 m peak. Climbers who have stood on top say it is nearer 6,040 m. The terrain data agrees with them, so we list 6,046 m.",
+   "It is still a true 6,000 m summit, and unusual for the Karakoram because base camp is only a few hours from a road. One British team put all eight of its climbers on top in August 2022."
+  ]
+ },
+ "travel": [
+  {
+   "h": "Getting there",
+   "t": "Fly or drive to Skardu, then follow the Shigar valley road. Most teams start from Sildi village, about 45 km from Skardu and about 4 km from the start of our mapped line."
+  },
+  {
+   "h": "Best time",
+   "t": "July is given as the safest and most popular month. Teams have also climbed it in August."
+  },
+  {
+   "h": "How hard it is",
+   "t": "Base camp is a steep walk of three to four hours. The summit is a real climb, with camps at about 4,800 m and 5,200 m, usually over a week or more."
+  },
+  {
+   "h": "Permits",
+   "t": "Operators say peaks above 6,500 m need a climbing permit from Gilgit-Baltistan. Khosar Gang is lower, but the rules change, so check with a licensed operator in Skardu before you plan."
+  }
+ ],
+ "safety": [
+  "Do not go above base camp without a qualified leader, rope, crampons and an ice axe.",
+  "Ask in Sildi which path is in use. Our line follows the only path on the open map and may not be the one your guide takes.",
+  "You gain about 1,400 m in one day. Rest before you go higher.",
+  "Stones fall in the narrow valley, above all after rain."
+ ],
+ "qa": [
+  {
+   "q": "Is this a trek or a climb?",
+   "a": "Both. Reaching base camp is a trek. Everything above it is a climb."
+  },
+  {
+   "q": "Why does the guide not show the summit route?",
+   "a": "No route is mapped above 3,700 m. Drawing one would be a guess, on snow and ice."
+  },
+  {
+   "q": "How long does a full climb take?",
+   "a": "One British operator plans 16 days from home to home, with 11 of them trekking or climbing. Others plan longer."
+  }
+ ],
+ "sources": [
+  {
+   "what": "Height, base camp and season",
+   "url": "https://en.wikipedia.org/wiki/Khosar_Gang",
+   "who": "Wikipedia"
+  },
+  {
+   "what": "Camps and the 2022 climb",
+   "url": "https://www.jagged-globe.co.uk/climb/exp/i/khosar+gang.html",
+   "who": "Jagged Globe"
+  },
+  {
+   "what": "Trekking rules",
+   "url": "https://saltorosummits.com/trekking-rules-and-regulations-in-pakistan/",
+   "who": "Saltoro Summits"
+  }
+ ]
+}

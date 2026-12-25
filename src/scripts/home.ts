@@ -1,38 +1,35 @@
 // Home: the K2 hero scene and 3D stills for the featured cards.
 import { TERRAIN, BY, peakUrl } from '../lib/peaks';
 import { HOME_TAGS } from '../data/guides';
-import { relief } from './relief';
+import { watchCards } from './cards';
+import { initMap } from './map';
+import { openStage } from './stage';
+import type { Engine } from './engine';
+
+function initRanges() {
+  const el = document.querySelector<HTMLElement>('#map .pmap')!, map = initMap(el);
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('#map .chips button')];
+  const press = (g: string) => chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.g === g)));
+  chips.forEach((c) => c.addEventListener('click', () => { press(c.dataset.g!); map.range(c.dataset.g!); }));
+  el.addEventListener('map:all', () => { press(''); map.only(null); });
+}
 
 export async function initHome() {
+  initRanges();
   const hero = document.getElementById('hero')!;
-  const cards = [...document.querySelectorAll<HTMLCanvasElement>('#fgrid canvas')];
-  let draw: (c: HTMLCanvasElement) => Promise<void> = (c) => relief(c, TERRAIN, BY);
-  let ready: () => void;
-  const booted = new Promise<void>((r) => (ready = r));
-  let chain = Promise.resolve();
-  const io = new IntersectionObserver((es) => {
-    for (const e of es) if (e.isIntersecting) {
-      io.unobserve(e.target);
-      const c = e.target as HTMLCanvasElement;
-      // one card at a time, after the engine is up
-      chain = chain.then(() => booted).then(() => draw(c)).catch(() => relief(c, TERRAIN, BY).catch(() => {}));
-    }
-  }, { rootMargin: '300px' });
-  cards.forEach((c) => io.observe(c));
+  const drawCards = watchCards('#fgrid canvas');
 
-  try {
-    const { createEngine, canWebGL, noWebGL } = await import('./engine');
-    if (!canWebGL()) { noWebGL(hero); ready!(); return; }
-    const G = createEngine(TERRAIN, BY);
-    draw = (c) => G.thumb(c);
-    ready!();
-    const n = BY.k2;
+  // The map is the first screen: let it load before building the 3D view below it.
+  if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
+  let G: Engine;
+  await openStage(hero, 'k2', async () => {
     await G.show('home', 'k2', hero, {
-      look: n,
+      look: BY.k2,
       tags: HOME_TAGS.map(([id, label]) => ({ label, la: BY[id].la, lo: BY[id].lo, href: peakUrl(id) })),
     });
-  } catch (e) {
-    console.error(e);
-    ready!();
-  }
+  }, ({ createEngine }) => {
+    G = createEngine(TERRAIN, BY);
+    drawCards((c) => G.thumb(c)); // the cards need not wait for K2
+  });
+  drawCards(); // flat pictures, unless the 3D ones have already started
 }

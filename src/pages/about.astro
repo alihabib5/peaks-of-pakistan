@@ -1,11 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import { PEAKS, TERRAIN } from '../lib/peaks';
+import { MAKER } from '../lib/site';
 import Urdu from '../components/Urdu.astro';
 import UR from '../data/urdu-text.json';
 const unconfirmed = PEAKS.filter((p) => TERRAIN[p.id]?.ok === false).length;
 ---
-<Base title="About and credits | Peaks of Pakistan" description="How the 3D terrain models and route guides on Peaks of Pakistan are made, where the data comes from, and how to use them safely." nav="about">
+<Base title="About and credits" description="How the 3D terrain models and route guides on Peaks of Pakistan are made, where the data comes from, and how to use them safely." nav="about">
   <div class="wrap page"><article class="prose">
     <Urdu class="ur-k" text={UR.about} place="section" />
     <h1>About</h1>
@@ -16,6 +17,11 @@ const unconfirmed = PEAKS.filter((p) => TERRAIN[p.id]?.ok === false).length;
     <p>The shape of each mountain comes from that data. Its colours do not: snow, rock, grass and forest are drawn by rules based on height, steepness and direction, and the finest rock and forest texture is added for realism. They are not photographs, and holes in the source data are filled in from the slopes around them.</p>
     <p>For {unconfirmed} of the {PEAKS.length} peaks the terrain does not confirm the listed height or position. Their pages say so, and their models show the terrain as measured.</p>
 
+    <h2>How the route guides are made</h2>
+    <p>Each trail follows paths and roads mapped by OpenStreetMap contributors. Where the last part is not mapped, the line is dashed and is only our estimate. On high peaks we stop where the mapped trail stops, because an invented line on snow and ice could hurt someone.</p>
+    <p>For the other peaks, we looked for the mapped path that comes closest. If there is one, you can walk it in 3D, and the page says how far it stops from the summit. We draw no walk near the Line of Control, close to the Afghan border or in Balochistan, where visitors need permission or travel is unsafe. Those pages tell you why.</p>
+    <p>Seasons, times and permits come from the sources listed on each guide. We have not walked every route ourselves, so treat them as a starting point and ask locally.</p>
+
     <h2>Using this site safely</h2>
     <ul>
       <li>The 3D views are illustrations. Never navigate with them.</li>
@@ -25,12 +31,12 @@ const unconfirmed = PEAKS.filter((p) => TERRAIN[p.id]?.ok === false).length;
     </ul>
 
     <h2>Who made it</h2>
-    <p>Developed by The Kashkol Company. Follow them on <a href="https://www.linkedin.com/company/145583800/">LinkedIn</a> and <a href="https://www.instagram.com/thekashkolcompany/">Instagram</a>.</p>
+    <p>Developed by {MAKER.name}. Follow them on <a href={MAKER.linkedin}>LinkedIn</a> and <a href={MAKER.instagram}>Instagram</a>.</p>
 
     <h2>Credits</h2>
     <ul>
       <li>Elevation: Mapzen terrain tiles, with SRTM and GMTED2010 data courtesy of the U.S. Geological Survey.</li>
-      <li>Elevation for K2 and the K2 base camp trek: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</li>
+      <li>Elevation for K2 and the full route guides except Makra: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</li>
       <li>Trails: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available under the Open Database Licence.</li>
       <li>Peak names, heights and positions: <a href="https://www.wikidata.org/">Wikidata</a> and <a href="https://en.wikipedia.org/">Wikipedia</a>.</li>
       <li>3D rendering: <a href="https://threejs.org/">three.js</a>, MIT licence.</li>

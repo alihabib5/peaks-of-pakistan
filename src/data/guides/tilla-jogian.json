@@ -1,0 +1,153 @@
+{
+ "title": "Tilla Jogian",
+ "route": "Rohtas Fort to the hilltop temples",
+ "type": "Day hike",
+ "summit": true,
+ "ends": "Hilltop temples",
+ "intro": "A 16th-century fort, a dry plain, and a hill where holy men lived for centuries. This is a walk into history more than height.",
+ "desc": "Go from Rohtas Fort to the ruined temples of Tilla Jogian in 3D: the road, the climb from Bhet, the history, what to carry and safety notes.",
+ "time": "A day with the drive",
+ "months": "The cooler months",
+ "level": "Moderate",
+ "town": "Dina and Jhelum",
+ "view": {
+  "overview": [
+   48,
+   9.5,
+   2.85
+  ],
+  "look": [
+   -0.16,
+   -0.34,
+   -1.32
+  ],
+  "scale": 0.75
+ },
+ "peaks": [
+  [
+   "tilla-jogian",
+   0,
+   4.3
+  ]
+ ],
+ "stops": [
+  {
+   "k": 0,
+   "n": "Rohtas Fort",
+   "t": "Start at the great fort begun around 1540 and now a UNESCO World Heritage Site. A village still lives inside its walls.",
+   "c": [
+    48,
+    1.31,
+    0.46,
+    0.21
+   ]
+  },
+  {
+   "k": 13.3,
+   "n": "Across the plain",
+   "t": "Farm villages and dry stream beds. The hill is the long dark shape ahead, and it hardly seems to get closer.",
+   "c": [
+    26,
+    1.31,
+    0.46,
+    0.21
+   ]
+  },
+  {
+   "k": 20,
+   "n": "Near Bhet",
+   "t": "The road reaches the foot of the hill on its north side. Fill your water bottles: there is none for sale above.",
+   "c": [
+    17,
+    1.31,
+    0.46,
+    0.21
+   ]
+  },
+  {
+   "k": 21.13,
+   "n": "Start of the climb",
+   "t": "An old stone path once brought pilgrims up from here. It is broken now. The path is not on the open map, so our dashed line only shows the general way.",
+   "c": [
+    3,
+    1.31,
+    0.46,
+    0.21
+   ]
+  },
+  {
+   "k": 22.51,
+   "n": "The hilltop temples",
+   "t": "Ruined temples and stone ponds among the trees, around the 975 m top, with the Punjab plain on every side.",
+   "c": [
+    -55,
+    1.5,
+    0.6,
+    0.06
+   ]
+  }
+ ],
+ "story": {
+  "h": "The hill of the jogis",
+  "p": [
+   "The name means “hill of the jogis”. For centuries it was home to an order of holy men who followed Guru Gorakhnath. The last of them left in 1947, and the temples have stood empty since.",
+   "Tradition says Guru Nanak, the founder of Sikhism, meditated here for forty days, and the Mughal emperor Jahangir also came. In the love story of Heer Ranjha, this is where the heartbroken Ranjha became a jogi."
+  ]
+ },
+ "travel": [
+  {
+   "h": "Getting there",
+   "t": "Dina and Jhelum are on the Grand Trunk Road. Rohtas Fort is about 16 km from Jhelum. From the fort it is a little over 20 km by country road to Bhet, on the north side of the hill."
+  },
+  {
+   "h": "Best time",
+   "t": "We found no official season. Summers on the plain are very hot, so choose the cooler months and start early. Winter nights are cold on top."
+  },
+  {
+   "h": "How hard it is",
+   "t": "The climb from Bhet is described as nearly 3 km with about 500 m of ascent. It is steep and stony. Another road is said to climb from the Rohtas side."
+  },
+  {
+   "h": "Permits",
+   "t": "We found no permit rule. This is a protected historic site, so look but do not take, climb on or mark anything."
+  }
+ ],
+ "safety": [
+  "Carry all your water. There are no shops or homes on the hill.",
+  "Ask in Bhet for the start of the path, or take someone from the village.",
+  "Do not go up in the heat of a summer day.",
+  "The ruins are unstable. Keep out of cracked buildings and away from the edges of ponds."
+ ],
+ "qa": [
+  {
+   "q": "Why is part of the route dashed?",
+   "a": "The last climb is not mapped. The dashed line follows the gentlest slope on the terrain model. Do not follow it on the ground: ask for the real path in Bhet."
+  },
+  {
+   "q": "Can I drive to the top?",
+   "a": "One guide mentions a road from the Rohtas side to the top. We could not confirm its condition, so ask in Dina or at the fort."
+  },
+  {
+   "q": "Can I see the fort and the hill in one day?",
+   "a": "Yes, if you start early and have a car."
+  }
+ ],
+ "sources": [
+  {
+   "what": "The climb from Bhet",
+   "url": "https://pakgeotagging.com/?p=1019",
+   "who": "Pakistan Geotagging"
+  },
+  {
+   "what": "History",
+   "url": "https://en.wikipedia.org/wiki/Tilla_Jogian",
+   "who": "Wikipedia"
+  },
+  {
+   "what": "Rohtas Fort",
+   "url": "https://en.wikipedia.org/wiki/Rohtas_Fort",
+   "who": "Wikipedia"
+  }
+ ],
+ "how": "21 km by road, then the climb"
+}

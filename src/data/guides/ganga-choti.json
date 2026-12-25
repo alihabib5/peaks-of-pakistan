@@ -1,0 +1,164 @@
+{
+ "title": "Ganga Choti",
+ "route": "Sudhan Gali to the summit",
+ "type": "Day hike",
+ "summit": true,
+ "ends": "Summit",
+ "intro": "A grassy summit above the clouds of Bagh, in Azad Kashmir. A short climb with an outsized view.",
+ "desc": "Go from Sudhan Gali to the 3,045 m top of Ganga Choti in 3D: the jeep road, the final walk, best months, how hard it is and safety notes.",
+ "time": "Half a day",
+ "months": "April to June",
+ "level": "Easy to moderate",
+ "town": "Bagh",
+ "view": {
+  "overview": [
+   -86,
+   8,
+   2.4
+  ],
+  "look": [
+   -0.61,
+   0.83,
+   -1.14
+  ],
+  "scale": 0.9
+ },
+ "peaks": [
+  [
+   "ganga-choti",
+   0,
+   4.3
+  ]
+ ],
+ "stops": [
+  {
+   "k": 0,
+   "n": "Sudhan Gali",
+   "t": "A small hill town with a few shops and places to stay. Bagh is down the road to the south.",
+   "c": [
+    -86,
+    2.04,
+    0.55,
+    0.32
+   ]
+  },
+  {
+   "k": 3.05,
+   "n": "The side valley",
+   "t": "The road dips to about 2,070 m before it climbs. Villages and terraces cover the slopes.",
+   "c": [
+    -67,
+    2.04,
+    0.55,
+    0.32
+   ]
+  },
+  {
+   "k": 8.35,
+   "n": "Where the mapped road ends",
+   "t": "Jeeps bring visitors about this far. From here you walk. The path is not on the open map, so our dashed line only shows the general way.",
+   "c": [
+    -49,
+    2.04,
+    0.71,
+    0.33
+   ]
+  },
+  {
+   "k": 9.5,
+   "n": "The green ridge",
+   "t": "The trees fall behind and you are on open grass, with the summit in plain sight.",
+   "c": [
+    -49,
+    2.04,
+    0.71,
+    0.33
+   ]
+  },
+  {
+   "k": 10.36,
+   "n": "Ganga Choti summit",
+   "t": "3,045 m, with the ridges of the Pir Panjal and the valleys of Kashmir all around.",
+   "c": [
+    -125,
+    2.6,
+    1.05,
+    0.08
+   ]
+  }
+ ],
+ "story": {
+  "h": "A mountain that came back",
+  "p": [
+   "This area was badly hit by the earthquake of October 2005. Aid teams came to Sudhan Gali that December to reach families before the winter snow.",
+   "Today people come for a happier reason. Ganga Choti has become one of the best-loved easy summits in Azad Kashmir, a green ridge that ordinary walkers can reach."
+  ]
+ },
+ "travel": [
+  {
+   "h": "Getting there",
+   "t": "Go to Bagh and then Sudhan Gali. You can also come from Chikkar, to the north. A jeep from Sudhan Gali cuts the walk to the last 2 to 3 km."
+  },
+  {
+   "h": "Best time",
+   "t": "April to June is the usual advice. In winter the whole valley is under snow."
+  },
+  {
+   "h": "How hard it is",
+   "t": "With a jeep it is a short, steady climb of nearly 600 m. Trip reports call it an easy hike of three to four hours. On foot from Sudhan Gali it is a long day."
+  },
+  {
+   "h": "Permits",
+   "t": "We found no permit rule for Pakistani visitors. Foreign visitors should ask AJK Tourism first, because rules for Azad Kashmir can differ."
+  }
+ ],
+ "safety": [
+  "The peak is about 9 km from the Line of Control. The UK government advises its citizens against all travel within 16 km of it. Ask locally whether the area is calm.",
+  "Fog can hide the ridge in minutes. If you cannot see the way down, wait or turn back.",
+  "The top is bare. Do not be on it in a thunderstorm.",
+  "Take a warm, windproof layer in every season.",
+  "In snow, go only with a local guide."
+ ],
+ "qa": [
+  {
+   "q": "Why is part of the route dashed?",
+   "a": "The footpath to the top is not mapped. The dashed line follows the gentlest slope on the terrain model. Follow the real path on the ground."
+  },
+  {
+   "q": "Can I go without a jeep?",
+   "a": "Yes. The whole way from Sudhan Gali is about 10 km each way, mostly on the jeep road."
+  },
+  {
+   "q": "Is there somewhere to stay?",
+   "a": "Sudhan Gali has a few hotels, and Bagh has more."
+  }
+ ],
+ "sources": [
+  {
+   "what": "Routes and height",
+   "url": "https://en.wikipedia.org/wiki/Ganga_Choti",
+   "who": "Wikipedia"
+  },
+  {
+   "what": "Best months",
+   "url": "https://graana.com/blog/a-guide-to-ganga-choti",
+   "who": "Graana"
+  },
+  {
+   "what": "Walking time",
+   "url": "https://www.pakwheels.com/forums/t/trip-to-kashmir-ganga-choti/147418",
+   "who": "PakWheels trip report"
+  },
+  {
+   "what": "The 2005 earthquake",
+   "url": "https://en.wikipedia.org/wiki/Sudhan_Gali",
+   "who": "Wikipedia"
+  },
+  {
+   "what": "Travel advice",
+   "url": "https://www.gov.uk/foreign-travel-advice/pakistan/regional-risks",
+   "who": "UK government"
+  }
+ ],
+ "how": "8 km by jeep, 2 km on foot"
+}

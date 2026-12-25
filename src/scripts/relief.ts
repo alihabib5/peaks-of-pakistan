@@ -1,9 +1,10 @@
 // 2D hillshade of a peak's terrain, used for the featured cards when WebGL is not available.
 import type { Peak, TerrainMeta } from '../lib/peaks';
+import { terrain } from './stage';
 
 export async function relief(c: HTMLCanvasElement, TERRAIN: Record<string, TerrainMeta>, BY: Record<string, Peak>) {
   const k = c.dataset.k!, m = TERRAIN[k];
-  const bm = await createImageBitmap(await (await fetch(`/terrain/card/${k}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const bm = await createImageBitmap(await terrain(`card/${k}`), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const N = bm.width, f = N / m.n!, o = document.createElement('canvas');
   o.width = N; o.height = bm.height;
   const x = o.getContext('2d', { willReadFrequently: true })!;

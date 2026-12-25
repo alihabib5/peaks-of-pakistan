@@ -5,7 +5,7 @@
 /terrain/*
   Cache-Control: public, max-age=2592000
 
-/relief.webp
+/map/*
   Cache-Control: public, max-age=2592000
 
 /*

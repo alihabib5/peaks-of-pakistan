@@ -8,14 +8,14 @@
 |---|---|---|
 | Home: 3D hero, featured peaks, map and search | `/` | 1 |
 | Directory: map, filters and the full list | `/peaks/` | 1 |
-| Peak pages: turnable 3D model, facts, nearest peaks | `/peaks/<id>/` | 174 |
-| Route guides: scroll-driven 3D walk with profile and stops | `/guides/k2/`, `/guides/makra/` | 2 |
+| Peak pages: turnable 3D model, facts, nearest peaks; the 119 peaks without a walk also have their story, why there is none, and how to reach the area | `/peaks/<id>/` | 174 |
+| Route guides: scroll-driven 3D walk with profile and stops | `/guides/`, `/guides/<id>/` | 14 full guides, 41 walks towards other peaks, and a list |
 | About and credits | `/about/` | 1 |
 | Not found | `/404.html` | 1 |
 
 ## Run it
 
-Needs Node 20 or later.
+Needs Node 22.23 or later.
 
 ```
 npm install
@@ -25,12 +25,31 @@ npm run build      # writes the finished site to dist/
 npm run preview    # serves dist/ to test the build
 ```
 
+## Tests
+
+| Command | What it checks | Needs |
+|---|---|---|
+| `npm run check` | Peak list, terrain files, guides, walks and stories | nothing |
+| `npm test` | Unit tests: helpers and the rules for guides | nothing |
+| `npm run test:site` | Every built page: search tags, structured data, sitemap, links, share pictures | a build |
+| `npm run test:e2e` | The site in a browser: smoke and regression tests on six devices, and slow networks | a build, Chrome, `npx playwright install webkit` |
+| `npm run test:slow` | Only the slow-network tests | a build, Chrome |
+
+The browser tests run against `tests/server.mjs`, which serves `dist/` with Vercel's compression, redirects and headers. Phones and tablets are emulated; iPhone and iPad use Safari's engine.
+
+## Search engines
+
+- `astro.config.mjs` sets the live address: `SITE_URL`, else Vercel's production address, else `https://peaksofpakistan.vercel.app`. Canonical links, share pictures, `robots.txt` and `sitemap-index.xml` follow it.
+- `src/layouts/Base.astro` holds the tags every page needs. `src/lib/site.ts` holds the shared structured data.
+- Share pictures are in `public/og/`. After changing or adding a guide: `npm run build`, then `npm run og <id>`, then build again.
+- Google Search Console: set `GOOGLE_SITE_VERIFICATION` to the code from its HTML tag, deploy, then submit `sitemap-index.xml` there.
+
 ## Deploy (Vercel)
 
 `vercel.json` sets the build, the trailing-slash addresses and the caching rules.
 
 1. From this folder: `npx vercel` for a preview address, `npx vercel --prod` for the live one. The first run asks you to log in and to link a project.
-2. When the domain is chosen: add it in the Vercel project's Domains settings, set the environment variable `SITE_URL` (for example `https://peaksofpakistan.com`) and deploy again. That turns on canonical links and the sitemap.
+2. When the domain is chosen: add it in the Vercel project's Domains settings, and deploy again. Canonical links and the sitemap pick up the new address.
 
 The Vercel Hobby plan is for non-commercial use. The A/B event receiver in `functions/` is for Cloudflare and is not used on Vercel; the test is off, so nothing needs it.
 
@@ -39,7 +58,7 @@ The Vercel Hobby plan is for non-commercial use. The A/B event receiver in `func
 1. Push this folder to a GitHub repository.
 2. In Cloudflare Pages, create a project from the repository.
 3. Build command `npm run build`, output folder `dist`.
-4. Add the environment variable `SITE_URL` with the live address (for example `https://example.pk`). Canonical links and `sitemap-index.xml` are produced only when it is set.
+4. Add the environment variable `SITE_URL` with the live address (for example `https://example.pk`). Without it, canonical links and the sitemap name the Vercel address.
 
 `public/_headers` sets long cache times for the scripts and the terrain files.
 
@@ -52,11 +71,19 @@ The Vercel Hobby plan is for non-commercial use. The A/B event receiver in `func
 | `public/terrain/<id>.webp` | Terrain models, one height about every 31 m: heights packed in lossless WebP, metres = (R × 256 + G) / 4. `card/` holds small copies for the featured cards |
 | `scripts/terrain.py` | Builds the terrain models from Mapzen elevation tiles and repairs holes, spikes and seams in the source data |
 | `scripts/copernicus.py` | Builds K2's model, the K2 base camp trek terrain (`k2-trek`) and its trail from Copernicus GLO-30 data |
-| `src/data/guides.ts` | Planned guides, featured peaks, notes for planned guides |
+| `src/data/guides.ts` | Featured peaks and home page labels |
+| `src/data/guides/`, `src/data/routes/` | Text and trail of each route guide |
+| `src/data/approaches.json`, `src/data/walks.json` | Mapped walks towards the other peaks, or why there is none. Written by `scripts/approaches.py`; do not edit by hand |
+| `src/data/regions.json`, `src/data/stories.json` | Travel facts for each area and the story of each peak, with sources |
+| `src/lib/approach.ts` | Puts those together into guides and peak page text |
+| `src/lib/guides.ts` | Guide types, cards and the "Where to next?" picks |
 | `src/data/makra.ts` | Makra Peak stops and texts |
 | `src/data/k2.ts`, `k2-route.json` | K2 base camp stops, texts and camera positions; the trail |
 | `src/components/RouteGuide.astro` | The 3D walk shared by every route guide |
+| `scripts/map.py` | Draws the relief behind the interactive map (`public/map/`). Its two boxes must match `src/data/map.ts` |
+| `src/components/PeakMap.astro`, `src/scripts/map.ts` | The interactive map: drag, pinch, zoom, range filter and peak cards. Used on the home page and on All peaks |
 | `src/scripts/engine.ts` | The shared 3D engine (terrain, lighting, shadows, route, labels, card stills) |
+| `src/scripts/stage.ts` | Opens a 3D scene: download progress, retries and the message when it cannot load |
 | `src/scripts/*.ts` | Page scripts: home, directory, peak, guide |
 | `src/styles/global.css` | All styles; colours and fonts are tokens at the top |
 
@@ -68,7 +95,24 @@ The Vercel Hobby plan is for non-commercial use. The A/B event receiver in `func
 
 ## Adding a route guide
 
-Copy `src/pages/guides/k2.astro` and `src/data/k2.ts`, and give `RouteGuide` the terrain model, the trail, the stops and the opening camera. Add the id to `GUIDES` in `src/lib/peaks.ts` so links point to the guide, and to the list in `src/data/guides.ts` that marks full guides.
+Most guides are data. K2 and Makra came first and have pages of their own.
+
+1. Add the route to `ROUTES` in `scripts/guides.py`, then run it with the folder that holds the OpenStreetMap extracts and Copernicus tiles. It writes `public/terrain/<id>-trek.webp` and `src/data/routes/<id>.json`. Run it again with `--index` to register the terrain.
+2. Write `src/data/guides/<id>.json`: stops, facts, trip planning, safety, questions and sources. Every fact needs a source.
+3. Add the id to `WRITTEN` in `src/lib/peaks.ts`, so links point to the guide.
+4. Run `npm run check` and `npm test`.
+
+A trail follows mapped ways only. If the last part is not mapped, set `guess` in `ROUTES`: that part is drawn dashed, and the guide must explain it. Never draw an invented line on snow or ice.
+
+### Walks towards the other peaks
+
+`python scripts/approaches.py <OpenStreetMap folder> <Natural Earth folder>` looks for the mapped path that gets closest to each peak without a full guide, inside that peak's own terrain model. It draws no walk:
+
+- within 16 km of the Line of Control or the Siachen front line, or within 48 km of the Afghan border
+- in Balochistan, where visitors need police permission
+- above 5,100 m, or where the nearest mapped path is too short or too far away
+
+The first folder holds Overpass extracts (`way[highway]`, places, camps, passes and viewpoints, with `out tags geom`), one JSON file per area. The second holds `ne_10m_admin_0_boundary_lines_land.json` and `..._disputed_areas.json` from Natural Earth. When a peak gets a full guide, add it to `WRITTEN` and run the script again.
 
 ## A/B test: Urdu typeface
 
@@ -107,8 +151,8 @@ Compare clicks per exposure between A and B. Telling a 5% click rate from 6% nee
 ## Before launch
 
 - 20 peaks have a height or position the terrain does not confirm (`npm run check` lists them). Their pages say so.
-- Makra Peak: difficulty, best season and permit are still marked "To confirm".
-- Choose the site name and domain, then set `SITE_URL`.
+- Every guide: permits and fees come from guidebooks and operators, not from an official list. Confirm them before launch, above all Raikot Bridge police checks, access to the Tirich valley and the Shimshal restricted area.
+- Choose the domain and add it in Vercel, then submit the sitemap in Google Search Console.
 - Have someone who knows the Makra route read its guide, and someone who has walked to K2 base camp read that one.
 - K2 guide: permit rules for Pakistani citizens and jeep access to Jhola are not confirmed.
 

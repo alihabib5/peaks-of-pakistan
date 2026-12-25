@@ -15,7 +15,7 @@ const places = [
 ] as const;
 const on = (k: string) => URDU_FONT_FITS.has(k as any);
 ---
-<Base title="Urdu typeface A/B review | Peaks of Pakistan" description="Internal review page for the Urdu typeface test." noindex>
+<Base title="Urdu typeface A/B review" description="Internal review page for the Urdu typeface test." noindex>
   <div class="wrap page abx">
     <h1>Urdu typeface test</h1>
     <p class="lead">A is Noto Nastaliq Urdu. B is Jameel Noori Nastaleeq Kasheeda, used only at places marked “in test”. Production setting: {URDU_FONT_MODE === 'test' ? 'visitors split 50/50' : `everyone sees ${URDU_FONT_MODE.toUpperCase()}`}.</p>

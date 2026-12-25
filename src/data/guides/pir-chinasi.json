@@ -1,0 +1,164 @@
+{
+ "title": "Pir Chinasi",
+ "route": "Muzaffarabad to the shrine and ridge",
+ "type": "Drive and walk",
+ "summit": false,
+ "ends": "Ridge viewpoint",
+ "intro": "Drive from the river to the clouds, visit a mountaintop shrine, then leave the crowd behind on a quiet ridge.",
+ "desc": "Follow the road from Muzaffarabad to the Pir Chinasi shrine in 3D, then walk the ridge above it, with heights, distances, best months and safety notes.",
+ "time": "Half a day to a day",
+ "months": "June to September",
+ "level": "Easy",
+ "town": "Muzaffarabad",
+ "view": {
+  "overview": [
+   -104,
+   13,
+   5.46
+  ],
+  "look": [
+   0.09,
+   0.41,
+   1.27
+  ],
+  "scale": 0.8
+ },
+ "peaks": [
+  [
+   "pir-chinasi",
+   0,
+   3.4
+  ]
+ ],
+ "stops": [
+  {
+   "k": 0,
+   "n": "Muzaffarabad",
+   "t": "The capital of Azad Kashmir, where the Neelum and Jhelum rivers meet. The road starts climbing on the east side of the city.",
+   "c": [
+    -104,
+    2.46,
+    0.49,
+    0.38
+   ]
+  },
+  {
+   "k": 5.6,
+   "n": "The hairpins",
+   "t": "The road folds back on itself again and again. The city drops away below you with every turn.",
+   "c": [
+    -110,
+    2.46,
+    0.66,
+    0.38
+   ]
+  },
+  {
+   "k": 11.2,
+   "n": "Into the pines",
+   "t": "Above about 2,300 m the air turns cool and the hillside turns to forest.",
+   "c": [
+    -108,
+    1.84,
+    0.65,
+    0.3
+   ]
+  },
+  {
+   "k": 16.6,
+   "n": "Pir Chinasi shrine",
+   "t": "The shrine of the saint Sayed Hussain Shah Bukhari stands on the crest. Visitors come to pray, and food is often shared with everyone who arrives.",
+   "c": [
+    -60,
+    2.3,
+    1.0,
+    0.12
+   ]
+  },
+  {
+   "k": 18.7,
+   "n": "The ridge walk",
+   "t": "Leave the car park behind. A track, then a footpath, runs east along the crest with valleys on both sides.",
+   "c": [
+    91,
+    1.84,
+    0.65,
+    0.3
+   ]
+  },
+  {
+   "k": 22.43,
+   "n": "Ridge viewpoint",
+   "t": "Higher than the shrine, at just over 3,000 m, and far quieter. The mapped footpath ends here. Go back the same way.",
+   "c": [
+    78,
+    1.84,
+    0.65,
+    0.3
+   ]
+  }
+ ],
+ "story": {
+  "h": "A saint, a road and a ridge",
+  "p": [
+   "For many visitors the trip up Pir Chinasi is a ziyarat, a visit to a holy place. For others it is the quickest escape from the summer heat of the valley: the road climbs about 2,000 m.",
+   "The hill is also known for paragliding and winter snow. Few visitors walk past the shrine, which is a good reason to do it."
+  ]
+ },
+ "travel": [
+  {
+   "h": "Getting there",
+   "t": "A paved road goes to the top from Muzaffarabad. Guides give the trip as about 30 km and an hour to an hour and a half. The road as mapped is about 17 km from the edge of the city."
+  },
+  {
+   "h": "Best time",
+   "t": "June to September. People camp near the top from May to October."
+  },
+  {
+   "h": "How hard it is",
+   "t": "You can reach the shrine by car. The walk on along the ridge and back is about 11 km, with gentle ups and downs."
+  },
+  {
+   "h": "Permits",
+   "t": "We found no permit rule for Pakistani visitors. Foreign visitors should ask AJK Tourism in Muzaffarabad, because rules for Azad Kashmir can differ."
+  }
+ ],
+ "safety": [
+  "From October to March there can be thick snow on the top and ice on the road. Hire a local jeep and driver.",
+  "The road is steep with sharp bends. Use a low gear on the way down.",
+  "Dress modestly and be quiet at the shrine.",
+  "The ridge is open to wind and lightning. Turn back if clouds build."
+ ],
+ "qa": [
+  {
+   "q": "Do I have to hike?",
+   "a": "No. The road goes all the way to the shrine. The ridge walk is extra."
+  },
+  {
+   "q": "Is it open in winter?",
+   "a": "People do visit for the snow, but the road can be icy and may close. Check in Muzaffarabad on the day."
+  },
+  {
+   "q": "How high is it?",
+   "a": "The peak is listed at 2,900 m. The ridge you walk along reaches just over 3,000 m."
+  }
+ ],
+ "sources": [
+  {
+   "what": "Road, shrine and seasons",
+   "url": "https://www.zameen.com/blog/pir-chinasi-azad-kashmir-guide.html",
+   "who": "Zameen"
+  },
+  {
+   "what": "Drive time",
+   "url": "https://dawn.com/news/1411749",
+   "who": "Dawn"
+  },
+  {
+   "what": "Location",
+   "url": "https://en.wikipedia.org/wiki/Pir_Chinasi",
+   "who": "Wikipedia"
+  }
+ ],
+ "how": "17 km by road, 6 km on foot"
+}
