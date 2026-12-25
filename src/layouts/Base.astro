@@ -8,7 +8,7 @@ import '@fontsource/noto-nastaliq-urdu/arabic-700.css';
 import anton from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import '../styles/global.css';
-import { SITE_NAME, MAKER, pageTitle } from '../lib/site';
+import { GOOGLE_VERIFICATION, SITE_NAME, MAKER, pageTitle } from '../lib/site';
 import { URDU_FONT_MODE as urMode } from '../data/ab';
 
 interface Props {
@@ -24,7 +24,6 @@ interface Props {
 const { title, description, ogTitle, image = 'home', imageAlt = 'K2 in 3D', jsonld, nav, noindex } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const picture = new URL(`/og/${image}.jpg`, Astro.site).href;
-const verification = import.meta.env.GOOGLE_SITE_VERIFICATION; // optional: Google Search Console's HTML tag code
 const cur = (k: string) => (nav === k ? 'page' : undefined);
 ---
 <!DOCTYPE html>
@@ -38,7 +37,7 @@ const cur = (k: string) => (nav === k ? 'page' : undefined);
   <meta name="description" content={description}>
   {noindex && <meta name="robots" content="noindex">}
   {!noindex && <link rel="canonical" href={canonical}>}
-  {verification && <meta name="google-site-verification" content={verification}>}
+  <meta name="google-site-verification" content={GOOGLE_VERIFICATION}>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content={SITE_NAME}>
   <meta property="og:locale" content="en_US">

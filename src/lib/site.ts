@@ -5,6 +5,8 @@ export const MAKER = {
   linkedin: 'https://www.linkedin.com/company/145583800/',
   instagram: 'https://www.instagram.com/thekashkolcompany/',
 };
+/** Google Search Console's HTML tag code. It is public: anyone can see it in the page. */
+export const GOOGLE_VERIFICATION = 'CMCwXDVnPlB9G86TSHqxnuK4WPpoALrBPGhvfWcRKUI';
 const TITLE_MAX = 60; // search results cut titles at about this length
 
 /** The browser title: the site name is added only when it fits. */

@@ -115,4 +115,5 @@ test('every tour gives the reason for having no walk, with sources', () => {
 
 test('the Google verification file is there, unchanged', () => {
   assert.equal(readFileSync(join(DIST, GOOGLE), 'utf8').trim(), `google-site-verification: ${GOOGLE}`);
+  assert.match(byPath.get('/').html, /<meta name="google-site-verification" content="[\w-]{43}"/);
 });
