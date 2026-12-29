@@ -35,12 +35,12 @@ const svg18 = (d: string) => `<svg width="18" height="18" viewBox="0 0 20 20" fi
 <script is:inline type="application/json" id="guide-data" set:html={JSON.stringify(guideData)} />
 <div id="walk">
   <div class="stage" id="gstage">
-    <details class="scene" id="scene"><summary>Scene</summary><div>
+    <details class="scene" id="scene"><summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg><span>Scene</span></summary><div>
       <fieldset><legend>Season</legend><div class="pick" data-k="season"><button type="button" aria-pressed="true" data-v="summer">Summer</button><button type="button" aria-pressed="false" data-v="autumn">Autumn</button><button type="button" aria-pressed="false" data-v="winter">Winter</button></div></fieldset>
       <fieldset><legend>Weather</legend><div class="pick" data-k="weather"><button type="button" aria-pressed="true" data-v="clear">Clear</button><button type="button" aria-pressed="false" data-v="haze">Haze</button><button type="button" aria-pressed="false" data-v="snow">Snowfall</button></div></fieldset>
       <label>Time of day <span id="tlab">{now}</span><input type="range" id="tod" min="0" max="23.75" step=".25" value={tod} aria-valuetext={now}></label>
       <span class="fine">Simulated, not a forecast</span></div></details>
-    <div class="prof"><div class="top">
+    <div class:list={['prof', { air }]}><div class="top">
       <dl class="hud"><div><dt>Stop</dt><dd id="hs">Start</dd></div><div><dt>{air ? 'Ground' : 'Height'}</dt><dd id="ph">{fmt(stops[0].e)} m</dd></div><div><dt>{air ? 'Above start' : 'Net gain'}</dt><dd id="hg">+0 m</dd></div><div class="hk"><dt>{air ? 'Flown' : 'Walked'}</dt><dd id="pk">0.0 km</dd></div><div class="hp"><dt>Progress</dt><dd id="hp">0%</dd></div></dl>
       <div class="ctl">
         <button type="button" id="bprev" aria-label="Previous stop" disabled set:html={svg18('M5 4h2.4v12H5zM16 4v12l-8-6z')} />
@@ -54,7 +54,7 @@ const svg18 = (d: string) => `<svg width="18" height="18" viewBox="0 0 20 20" fi
     <section class="step" id="s0"><div><h1>{title}</h1>{urdu && <Urdu text={urdu} place="guide" style="text-align:left" />}<p>{intro}</p>{data.guess && <p class="fine guess"><i></i>Dashed line: estimated, not a mapped trail</p>}<div class="row" style="margin-top:18px"><button type="button" class="btn" id="play" data-track="guide_play">{play}</button></div></div></section>
     {stops.map((s, i) => (
       <section class="step" id={`s${i + 1}`}><div>
-        <h2>{s.n}</h2><div class="big" style="margin-top:12px">{fmt(s.e)} m</div>
+        <h2>{s.n}</h2><div class="big">{fmt(s.e)} m</div>
         <span class="fine">{i ? `${s.k.toFixed(1)} km from ${air || stops[0].n === 'Start' ? 'the start' : stops[0].n}` : air ? 'Start of the flight' : 'Start of the walk'}</span>
         <p>{s.t}</p>
         {i === stops.length - 1 && <div class="row" style="margin-top:16px"><a class="btn alt" href={next[0]}>{next[1]}</a></div>}

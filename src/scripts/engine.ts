@@ -16,6 +16,8 @@ import { createMirror } from './mirror';
 
 export type Mode = 'home' | 'peak' | 'guide';
 export interface Tag { label: string; la?: number; lo?: number; href?: string; html?: string; i?: number; onClick?: () => void; km?: number; show?: [number, number] }
+/** The part of the stage that cards and panels leave open, in pixels from its top left corner. */
+export interface Room { left: number; right: number; top: number; bottom: number }
 export interface GuideHooks {
   route: [number, number, number, number][];
   km: number;
@@ -26,6 +28,7 @@ export interface GuideHooks {
   scale?: number; // size of the trail and marker
   air?: boolean; // a flight over the land: the line and marker are not drawn
   guess?: number; // km from which the line is an estimate, not a mapped trail
+  room?: (s: number) => Room | null; // open part of the picture at a place between two stops; null on wide screens
 }
 export interface Settings { season: string; weather: string; tod: number }
 
@@ -302,14 +305,28 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
 
   function placeTags() {
     const w = host!.clientWidth, h = host!.clientHeight, s = guide?.prog.s ?? 0;
-    const panel = guide && w <= 900 ? 120 : 0; // on phones and tablets the height chart covers the top of a guide
+    const room = guide?.room?.(s), corner = room ? [room.right - 52, room.top + 60] : [w, 0]; // on phones the Scene button sits in this corner
     for (const t of tags) {
       tmp.copy(t.p).project(cam);
       const x = ((tmp.x + 1) / 2) * w, y = ((1 - tmp.y) / 2) * h;
       t.el.style.transform = `translate(${x - t.el.offsetWidth / 2}px,${y - t.el.offsetHeight}px)`;
-      t.el.style.visibility = tmp.z > 1 || x < 30 || x > w - 30 || y < (panel ? panel + t.el.offsetHeight : 44) || (t.i != null && Math.abs(t.i + 1 - s) > 1.6) || (t.show && (s < t.show[0] || s > t.show[1])) ? 'hidden' : '';
+      t.el.style.visibility = tmp.z > 1 || x < (room?.left ?? 0) + 30 || x > w - 30 || y < (room ? room.top + t.el.offsetHeight + 2 : 44) || (room && x + t.el.offsetWidth / 2 > corner[0] && y - t.el.offsetHeight < corner[1]) || (t.i != null && Math.abs(t.i + 1 - s) > 1.6) || (t.show && (s < t.show[0] || s > t.show[1])) ? 'hidden' : '';
       if (t.i != null) t.el.classList.toggle('on', Math.round(s) === t.i + 1);
     }
+  }
+
+  /** Shift the picture so that the walker stands in the part that cards and panels leave open. */
+  function frameWalker(w: number, h: number) {
+    const s = guide?.prog.s ?? 0, room = guide?.room?.(s);
+    if (!room) { cam.setViewOffset(w, h, w > 900 ? -w * 0.15 : 0, w > 900 ? h * 0.06 : h * 0.1, w, h); return; }
+    const x = -room.left / 2;
+    let y = h / 2 - (room.top + room.bottom) / 2;
+    // the camera looks above the walker at some stops: pull the picture up when the walker would go under a card
+    cam.setViewOffset(w, h, x, y, w, h);
+    cam.updateMatrixWorld();
+    const at = ((1 - tmp.copy(ball.position).project(cam).y) / 2) * h;
+    y += clamp(s, 0, 1) * (at - clamp(at, Math.min(room.top + 62, room.bottom - 24), room.bottom - 24));
+    cam.setViewOffset(w, h, x, y, w, h);
   }
 
   function size() {
@@ -321,7 +338,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     cam.aspect = w / h;
     cam.fov = w < h ? 50 : 38;
     const wide = w > 900;
-    if (mode === 'guide') cam.setViewOffset(w, h, wide ? -w * 0.15 : 0, wide ? h * 0.06 : h * 0.1, w, h);
+    if (mode === 'guide') frameWalker(w, h);
     else if (mode === 'home') cam.setViewOffset(w, h, wide ? -w * 0.16 : 0, wide ? -h * 0.2 : h * 0.035, w, h);
     else cam.setViewOffset(w, h, wide ? -w * 0.08 : 0, -h * 0.06, w, h);
     cam.updateProjectionMatrix();
@@ -415,6 +432,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
       if (snap || cam.position.distanceTo(want) > 0.002 || look.distanceTo(lookW) > 0.002) dirty = true;
       cam.position.lerp(want, e); look.lerp(lookW, e); cam.lookAt(look);
       snap = false;
+      if (dirty) frameWalker(host.clientWidth, host.clientHeight);
       if (dirty && tags.length) { cam.updateMatrixWorld(); placeTags(); }
       drift(t, dt);
     }
@@ -470,7 +488,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     x.drawImage(R.domElement, 0, 0, W, H);
   }
 
-  return { show, light, spin, thumb, poke: wake };
+  return { show, light, spin, thumb, poke: wake, reframe: size };
 }
 
 export type Engine = ReturnType<typeof createEngine>;

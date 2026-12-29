@@ -1,6 +1,6 @@
 // Route guide: scroll drives the walker along the trail; profile chart, play, stop buttons and scene settings.
 import { TERRAIN, BY } from '../lib/peaks';
-import type { Settings, Engine, Tag } from './engine';
+import type { Settings, Engine, Tag, Room } from './engine';
 import { openStage } from './stage';
 import { clock, partOfDay } from '../lib/daylight';
 
@@ -9,6 +9,8 @@ const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// the same limits as the phone layout in global.css
+const compact = matchMedia('(max-width:900px),(max-height:500px)'), sideways = matchMedia('(max-height:500px) and (orientation:landscape)');
 const PLAY = '<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 3.5v13l11-6.5z"/></svg>';
 const PAUSE = '<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 4h3.6v12H5zm6.4 0H15v12h-3.6z"/></svg>';
 
@@ -91,6 +93,25 @@ export async function initGuide() {
     markProf(prog.k);
   }
 
+  /* phones: which part of the picture the cards and the chart leave open at each stop */
+  let rooms: Room[] = [];
+  function measure() {
+    const head = parseFloat(getComputedStyle($('#gstage')).top) || 0, chart = $('.prof'), top = chart.offsetTop, right = chart.offsetLeft + chart.offsetWidth, screen = steps[1].offsetHeight - head;
+    rooms = !compact.matches ? [] : steps.map((el) => {
+      const card = el.firstElementChild as HTMLElement;
+      if (sideways.matches) return { left: card.getBoundingClientRect().right, right, top: 0, bottom: top };
+      return { left: 0, right, top: top + chart.offsetHeight, bottom: screen - card.offsetHeight - parseFloat(getComputedStyle(el).paddingBottom) };
+    });
+    G?.reframe();
+  }
+  function room(s: number): Room | null {
+    if (!rooms.length) return null;
+    const i = clamp(Math.floor(s), 0, LAST), a = rooms[i], b = rooms[Math.min(i + 1, LAST)], f = s - i;
+    return { left: mix(a.left, b.left, f), right: a.right, top: mix(a.top, b.top, f), bottom: mix(a.bottom, b.bottom, f) };
+  }
+  const resized = new ResizeObserver(measure);
+  for (const el of [$('.prof'), $('#gstage'), ...steps.map((s) => s.firstElementChild!)]) resized.observe(el);
+
   /* stepping and autoplay */
   let lastGo = { i: 0, t: -9e9 };
   const at = () => (performance.now() - lastGo.t < 1200 ? lastGo.i : Math.round(prog.s));
@@ -147,6 +168,15 @@ export async function initGuide() {
     p.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
     G?.light();
   }));
+  // on phones the settings are a sheet over the cards: a tap on the picture, scrolling on, moving the focus away or Escape closes it
+  const scene = $<HTMLDetailsElement>('#scene'), SCROLLED = 60;
+  let openedAt = 0;
+  const leave = (to: EventTarget | null) => { if (compact.matches && to && !scene.contains(to as Node)) scene.open = false; };
+  scene.addEventListener('toggle', () => { openedAt = scrollY; $('#walk').classList.toggle('tuning', scene.open); });
+  scene.addEventListener('focusout', (e) => leave(e.relatedTarget));
+  $('#gstage').addEventListener('click', (e) => leave(e.target));
+  addEventListener('scroll', () => { if (scene.open && Math.abs(scrollY - openedAt) > SCROLLED) leave(document.body); }, { passive: true });
+  scene.addEventListener('keydown', (e) => { if (e.key === 'Escape') { scene.open = false; scene.querySelector('summary')!.focus(); } });
   let tq = 0;
   $<HTMLInputElement>('#tod').oninput = (e) => {
     const slider = e.target as HTMLInputElement;
@@ -163,7 +193,7 @@ export async function initGuide() {
   await openStage(stage, D.model, async ({ createEngine }) => {
     G = createEngine(TERRAIN, BY, settings);
     await G.show('guide', D.model, stage, {
-      guide: { route: RT, km: KM, cams: [D.overview, ...ST.map((s) => s.c)], stops: ST, prog, look: D.look, scale: D.scale, guess: D.guess, air: D.air },
+      guide: { route: RT, km: KM, cams: [D.overview, ...ST.map((s) => s.c)], stops: ST, prog, look: D.look, scale: D.scale, guess: D.guess, air: D.air, room },
       tags: ST.map((s, i) => ({ label: s.n, html: `<b>${s.n}<span>${fmt(s.e)} m</span></b>`, km: s.k, i, onClick: () => goStep(i + 1) } as Tag))
         .concat((D.peaks ?? []).map(({ id, show }) => ({ label: BY[id].n, html: `<b>${BY[id].n}<span>${fmt(BY[id].e)} m</span></b>`, la: BY[id].la, lo: BY[id].lo, show }))),
     });

@@ -30,7 +30,7 @@ const cur = (k: string) => (nav === k ? 'page' : undefined);
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <!-- Urdu typeface: fixed by URDU_FONT_MODE, or split 50/50 in test mode, before first paint. ?ur=a or ?ur=b previews one. -->
   <script is:inline define:vars={{ urMode }}>(function(){var d=document.documentElement,v;try{var q=new URLSearchParams(location.search).get("ur");if(q==="a"||q==="b")v=q;else if(urMode!=="test")v=urMode;else{v=localStorage.getItem("ab_urdu_font");if(v!=="a"&&v!=="b")v=Math.random()<.5?"a":"b";localStorage.setItem("ab_urdu_font",v)}}catch(e){v=v||(urMode==="test"?"a":urMode)}d.dataset.ur=v;d.dataset.abtest=urMode==="test"&&!q?"on":""})()</script>
   <title>{pageTitle(title)}</title>
