@@ -1,11 +1,18 @@
-// Shared 3D terrain engine. One WebGL renderer per page, drawn on demand.
+// Shared 3D terrain engine. One WebGL renderer per page, drawn on demand. Light and shade: sky.ts, bake.ts and ground.ts.
 // Terrain models are 16-bit heights packed in lossless WebP: height (m) = (R*256 + G) / 4.
 // The mesh carries the shape. Slope, shading and cast shadow come from textures at the full
-// resolution of the elevation data, and the shader adds rock, scree, snow and forest on top.
+// resolution of the elevation data, and the shader in ground.ts adds rock, scree, ice, snow and forest on top.
 import * as T from 'three';
 import type { Peak, TerrainMeta } from '../lib/peaks';
 import { terrain } from './stage';
 import { lightAt } from '../lib/daylight';
+import { groundOf, NEVER } from '../lib/ground';
+import { gradeAt, type RGB } from '../lib/sky';
+import { shoreMap, stillLakes, waterOf, type Water } from '../lib/water';
+import { VERT, FRAG, noiseTile, cellTile, skyTexture, paintSky } from './ground';
+import { createBaker } from './bake';
+import { createAir } from './air';
+import { createMirror } from './mirror';
 
 export type Mode = 'home' | 'peak' | 'guide';
 export interface Tag { label: string; la?: number; lo?: number; href?: string; html?: string; i?: number; onClick?: () => void; km?: number; show?: [number, number] }
@@ -29,70 +36,26 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const TURN: Record<string, number> = { k2: -2.5 };
 const LOW = ['makra', 'miranjani', 'mushkpuri', 'ganga-choti', 'pir-chinasi', 'musa-ka-musalla', 'tilla-jogian'];
 
-const VERT = `uniform vec4 uvT;varying vec3 vp;varying vec2 vt;varying float vd;
-void main(){vp=position;vt=(position.xz+uvT.xy)*uvT.zw;vec4 m=modelViewMatrix*vec4(position,1.);vd=length(m.xyz);gl_Position=projectionMatrix*m;}`;
-const FRAG = `precision mediump sampler3D;uniform sampler3D noi;uniform sampler2D surf,shd;uniform vec3 sun,sunC,sky,fogC;uniform vec2 hs;uniform float fog,snow,green,aut,kpu;varying vec3 vp;varying vec2 vt;varying float vd;
-// noise value and gradient, from a precomputed tile
-vec4 N(vec3 x){vec4 t=texture(noi,x/16.);return vec4(t.x,(t.yzw-.5)*4.);}
-void main(){
-vec4 S=texture2D(surf,vt,-.8);vec3 n;n.xz=S.xy*2.-1.;n.y=sqrt(max(.02,1.-dot(n.xz,n.xz)));n=normalize(n);
-float cv=S.a*2.-1.,st=1.-n.y,hm=vp.y*hs.x+hs.y;vec3 P=vp*kpu;
-// fine relief, in km; each octave fades out before it gets smaller than a pixel
-float px=length(fwidth(P)),v=0.,rv=0.,am=.34,fr=15.;vec3 g=vec3(0.),rg=vec3(0.),q=P*vec3(1.,.5,1.);q+=(N(P*4.).yzw)*.012;
-mat3 M=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6),A=M; // turned at every octave, so no grid shows
-for(int i=0;i<OCT;i++){float w=clamp(1.7-px*fr*1.15,0.,1.)*am;vec4 t=N(A*q*fr+float(i)*19.);t.yzw=t.yzw*A;A=M*A;float e=t.x-.5;v+=w*e;g+=w*t.yzw;rv+=w*(.5-2.*abs(e));rg-=w*2.*sign(e)*t.yzw;am*=.85;fr*=2.15;}
-float big=N(P*.9+5.).x,mid=N(P*2.6+11.).x,hh=hm+(mid-.5)*300.+v*260.;
-// ground cover
-float fn=.5+v*1.7;float cliff=smoothstep(fn-.3,fn+.3,mix(-.35,1.35,smoothstep(.1,.34,st+cv*.05))),north=-n.z;
-vec3 rock=mix(vec3(.235,.21,.19),vec3(.2,.198,.2),smoothstep(.3,.7,big));rock=mix(rock,vec3(.31,.265,.22),smoothstep(.55,.85,mid)*.5);
-rock=mix(rock,vec3(.29,.225,.145),smoothstep(3900.,2700.,hm)*.75);rock*=.8+.75*rv+.08*sin(hm*.05+big*9.+mid*6.);
-vec3 scree=vec3(.37,.33,.285)*(.95+.7*v),dry=vec3(.46,.36,.245)*(.95+.7*v);
-float tl=smoothstep(3300.,2950.,hh-north*180.+cv*120.),can=smoothstep(-.06,.1,v);
-vec3 forest=mix(vec3(.045,.095,.05),mix(vec3(.12,.2,.09),vec3(.42,.27,.08),aut),can),mead=mix(vec3(.2,.26,.085),vec3(.42,.31,.12),aut)*(.95+.7*v);
-float wood=tl*smoothstep(.34,.6,mid+north*.22-cv*.15+(3000.-hm)*.00022);
-vec3 low=mix(mead,forest,wood);low=mix(low,scree,smoothstep(3600.,4250.,hh));
-vec3 c=mix(mix(dry,scree,smoothstep(2800.,4200.,hh)),low,green);
-c=mix(c,rock,cliff*(1.-.55*wood*green));
-float s=smoothstep(snow-500.,snow+500.,hm+(mid-.5)*300.+north*260.-cv*240.);
-s*=1.-smoothstep(.17,.47,st+(N(P*vec3(5.,1.6,5.)+31.).x-.5)*.3+cv*.06-smoothstep(snow-200.,snow+1900.,hm)*.09);s=smoothstep(fn-.2,fn+.2,mix(-.3,1.3,s));
-c=mix(c,vec3(.8,.84,.89)*(1.+.16*v),s);
-float bump=mix(mix(.22,.5,cliff),.42,wood*green)*(1.-.75*s);g=mix(g,rg*.85,cliff*(1.-s)*(1.-wood*green));n=normalize(n-bump*(g-dot(g,n)*n));
-// light: sun with cast shadow, open sky, and light bounced off the slopes around
-float sh=texture2D(shd,vt).r,d=max(dot(n,sun),0.)*sh,ao=S.b*1.3;
-vec3 L=sunC*d*1.75+sky*(.26+.34*n.y)*mix(ao,ao*ao,.5)+sunC*sky*.14*ao*(1.-.5*n.y);
-vec3 o=c*L;o*=.82;o=o*(2.51*o+.03)/(o*(2.43*o+.59)+.14);o=pow(clamp(o,0.,1.),vec3(1./2.));
-o=mix(o,fogC,1.-exp(-pow(vd*fog,1.6)));
-vec2 ed=min(vt,1.-vt);float al=smoothstep(.001,.05,min(ed.x,ed.y)+(mid-.5)*.02);gl_FragColor=vec4(o*al,al);}`;
+const SKY_POWER = 0.45; // light of the sky against the sun
+const NO_MIRROR = -99; // no lake to reflect in
+const DRIFT_MS = 6000; // how long particles move after a touch or a scroll
+const SLOW_FRAME = 1 / 31; // seconds between pictures while snow falls on a page left alone: 30 a second
+const DRY = new T.DataTexture(new Uint8Array([0]), 1, 1, T.RedFormat);
+DRY.needsUpdate = true;
+const VALLEY_SIDE = 0.27; // slope (rise over run) from which ground counts as the side of a valley
 
-/** Stars for a clear night, as CSS background layers over the top of the sky. */
-function starry(strength: number) {
-  return Array.from({ length: 26 }, (_, i) => {
-    const x = (i * 61.8) % 100, y = (i * 37.3 + 6) % 92, r = i % 5 ? 1 : 1.6;
-    return `radial-gradient(circle at ${x.toFixed(1)}% ${y.toFixed(1)}%,rgba(255,255,255,${((i % 3 ? 0.55 : 0.9) * strength).toFixed(2)}) ${r}px,transparent ${r + 0.6}px) 0 0/520px 42% repeat-x,`;
-  }).join('');
-}
-
-/** Tileable value noise with its gradient: 16 cells a side, 4 points a cell. */
-function noiseTile() {
-  const C = 16, Q = 4, n = C * Q, v = new Float32Array(C * C * C), d = new Uint8Array(n * n * n * 4);
-  let r = 12345;
-  for (let i = 0; i < v.length; i++) { r = (Math.imul(r, 1103515245) + 12345) & 0x7fffffff; v[i] = r / 0x7fffffff; }
-  const at = (x: number, y: number, z: number) => v[(z % C) * C * C + (y % C) * C + (x % C)];
-  const f = [...Array(Q)].map((_, i) => i / Q), u = f.map((w) => w * w * w * (w * (w * 6 - 15) + 10)), g = f.map((w) => 30 * w * w * (w * (w - 2) + 1));
-  const by = (x: number) => clamp(Math.round(x * 255), 0, 255);
-  for (let z = 0, o = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++, o += 4) {
-    const X = x >> 2, Y = y >> 2, Z = z >> 2, a = x & 3, b = y & 3, c = z & 3;
-    const p = at(X, Y, Z), k1 = at(X + 1, Y, Z) - p, k2 = at(X, Y + 1, Z) - p, k3 = at(X, Y, Z + 1) - p;
-    const k4 = at(X + 1, Y + 1, Z) - p - k1 - k2, k5 = at(X, Y + 1, Z + 1) - p - k2 - k3, k6 = at(X + 1, Y, Z + 1) - p - k1 - k3;
-    const k7 = at(X + 1, Y + 1, Z + 1) - p - k1 - k2 - k3 - k4 - k5 - k6;
-    d[o] = by(p + k1 * u[a] + k2 * u[b] + k3 * u[c] + k4 * u[a] * u[b] + k5 * u[b] * u[c] + k6 * u[c] * u[a] + k7 * u[a] * u[b] * u[c]);
-    d[o + 1] = by(0.5 + (g[a] * (k1 + k4 * u[b] + k6 * u[c] + k7 * u[b] * u[c])) / 4);
-    d[o + 2] = by(0.5 + (g[b] * (k2 + k5 * u[c] + k4 * u[a] + k7 * u[c] * u[a])) / 4);
-    d[o + 3] = by(0.5 + (g[c] * (k3 + k6 * u[a] + k5 * u[b] + k7 * u[a] * u[b])) / 4);
-  }
-  const t = new T.Data3DTexture(d as any, n, n, n);
-  t.format = T.RGBAFormat; t.minFilter = t.magFilter = T.LinearFilter; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.needsUpdate = true;
-  return t;
+/** Turns a grid of 0 (here) and big numbers into the distance to the nearest 0, in two sweeps. */
+function spread(d: Float32Array, w: number, h: number, side: number) {
+  const slant = side * Math.SQRT2;
+  const sweep = (i: number, j: number, s: number) => {
+    const q = i * w + j, up = i - s >= 0 && i - s < h, back = j - s >= 0 && j - s < w, on = j + s >= 0 && j + s < w;
+    let m = d[q];
+    if (back) m = Math.min(m, d[q - s] + side);
+    if (up) { m = Math.min(m, d[q - s * w] + side); if (back) m = Math.min(m, d[q - s * w - s] + slant); if (on) m = Math.min(m, d[q - s * w + s] + slant); }
+    d[q] = m;
+  };
+  for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) sweep(i, j, 1);
+  for (let i = h - 1; i >= 0; i--) for (let j = w - 1; j >= 0; j--) sweep(i, j, -1);
 }
 
 interface Heights { h: Float32Array; w: number; H: number }
@@ -106,14 +69,24 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
   const cam = new T.PerspectiveCamera(38, 1, 0.05, 80);
   const small = innerWidth < 700 || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 700);
   const U = {
-    noi: { value: noiseTile() }, surf: { value: null as T.Texture | null }, shd: { value: null as T.Texture | null }, uvT: { value: new T.Vector4() }, hs: { value: new T.Vector2() }, kpu: { value: 2 },
-    sun: { value: new T.Vector3() }, sunC: { value: new T.Color() }, sky: { value: new T.Color() }, fogC: { value: new T.Color() },
+    noi: { value: noiseTile() }, cells: { value: cellTile(small ? 2 : 8) }, surf: { value: null as T.Texture | null }, shd: { value: null as T.Texture | null }, uvT: { value: new T.Vector4() }, hs: { value: new T.Vector2() }, kpu: { value: 2 },
+    open: { value: null as T.Texture | null }, land: { value: null as T.Texture | null }, wet: { value: DRY as T.Texture }, mir: { value: null as T.Texture | null }, env: { value: skyTexture() },
+    sun: { value: new T.Vector3() }, sunC: { value: new T.Color() }, glow: { value: new T.Color() }, fogC: { value: new T.Color() },
+    gLo: { value: new T.Vector3(1, 1, 1) }, gHi: { value: new T.Vector3(1, 1, 1) }, gSat: { value: 1 }, res: { value: new T.Vector2(1, 1) }, mirY: { value: NO_MIRROR }, silt: { value: 0 }, tm: { value: 0 },
     fog: { value: 0.02 }, snow: { value: 4500 }, green: { value: 1 }, aut: { value: 0 }, pi: { value: 0 },
+    rockA: { value: new T.Color() }, rockB: { value: new T.Color() }, dip: { value: new T.Vector3() }, layers: { value: 1 }, ice: { value: NEVER }, farm: { value: 0 },
   };
-  const terr = new T.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, defines: { OCT: small ? 3 : 4 } });
+  // The shape alone goes first, without colour, so that slopes hidden behind others are never shaded.
+  const shape = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: 'void main(){}', uniforms: U, colorWrite: false });
+  const terr = new T.ShaderMaterial({
+    uniforms: U, vertexShader: VERT, fragmentShader: FRAG, defines: { OCT: small ? 4 : 6 },
+    transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, // the edges fade into the sky
+  });
+  const baker = createBaker(R, small), air = createAir(U, small), mirror = createMirror(R, U);
+  S.add(air.group);
 
   let cur: any = null, ctl: any = null, host: HTMLElement | null = null, dirty = true, mode: Mode | '' = '';
-  let snowP: any = null, tags: { el: HTMLElement; p: T.Vector3; i?: number; show?: [number, number] }[] = [];
+  let tags: { el: HTMLElement; p: T.Vector3; i?: number; show?: [number, number] }[] = [];
   let guide: GuideHooks | null = null, line: any = null, ball: any = null, curve: any = null;
   let onCurve: (km: number) => number; // place along the curve, 0 to 1, for a distance along the route
   const cache: Record<string, Promise<Heights>> = {};
@@ -132,17 +105,18 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
   }
 
   /** step: mesh points per data point (1 = every point). The textures always use every point. */
-  function build(k: string, g: Heights, step = 1) {
+  function build(k: string, g: Heights, step = 1, water: Water | null = null) {
     const W = g.w, H = g.H, b = TERRAIN[k].b, n = W * H;
     const km = (b[2] - b[0]) * 111.32 * Math.cos(((b[1] + b[3]) / 2) * Math.PI / 180), s = 12 / km;
+    const lakes = water && !water.silt ? stillLakes(g.h, water.shores, W, H, b, (km * 1000) / (W - 1)) : { h: g.h, level: null }, height = lakes.h;
     const ys = s / 1000, dz = 12 * (((b[3] - b[1]) * 111.2) / km);
     let mn = 1e9, hi = 0;
-    for (const v of g.h) { if (v < mn) mn = v; if (v > hi) hi = v; }
-    const sx = 12 / (W - 1), sz = dz / (H - 1), at = (i: number, j: number) => g.h[clamp(i, 0, H - 1) * W + clamp(j, 0, W - 1)];
+    for (const v of height) { if (v < mn) mn = v; if (v > hi) hi = v; }
+    const sx = 12 / (W - 1), sz = dz / (H - 1), at = (i: number, j: number) => height[clamp(i, 0, H - 1) * W + clamp(j, 0, W - 1)];
 
     // Slope, openness and curvature for every data point.
     const sum = new Float64Array((W + 1) * (H + 1));
-    for (let i = 0; i < H; i++) for (let j = 0, r = 0; j < W; j++) { r += g.h[i * W + j] - mn; sum[(i + 1) * (W + 1) + j + 1] = sum[i * (W + 1) + j + 1] + r; }
+    for (let i = 0; i < H; i++) for (let j = 0, r = 0; j < W; j++) { r += height[i * W + j] - mn; sum[(i + 1) * (W + 1) + j + 1] = sum[i * (W + 1) + j + 1] + r; }
     const mean = (i: number, j: number, r: number) => {
       const a = Math.max(0, i - r), c = Math.min(H, i + r + 1), d = Math.max(0, j - r), e = Math.min(W, j + r + 1);
       return (sum[c * (W + 1) + e] - sum[a * (W + 1) + e] - sum[c * (W + 1) + d] + sum[a * (W + 1) + d]) / ((c - a) * (e - d));
@@ -150,7 +124,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     const cell = (km * 1000) / (W - 1), rad = [130, 420, 1300].map((m) => Math.max(2, Math.round(m / cell)));
     const px = new Uint8Array(n * 4);
     for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) {
-      const q = i * W + j, h = g.h[q] - mn;
+      const q = i * W + j, h = height[q] - mn;
       const nw = at(i - 1, j - 1), no = at(i - 1, j), ne = at(i - 1, j + 1), we = at(i, j - 1), ea = at(i, j + 1), sw = at(i + 1, j - 1), so = at(i + 1, j), se = at(i + 1, j + 1);
       const nx = -(ne + 2 * ea + se - nw - 2 * we - sw) / (8 * cell), nz = -(sw + 2 * so + se - nw - 2 * no - ne) / (8 * cell), l = Math.hypot(nx, 1, nz);
       let ao = 1, cv = 0;
@@ -162,6 +136,16 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
       px[q * 4] = ((nx / l) * 0.5 + 0.5) * 255; px[q * 4 + 1] = ((nz / l) * 0.5 + 0.5) * 255;
       px[q * 4 + 2] = clamp(ao / 1.3, 0, 1) * 255; px[q * 4 + 3] = clamp(cv * 2.4 * 0.5 + 0.5, 0, 1) * 255;
     }
+    /** How far every point is from a valley side: for the bands on glaciers and river beds. */
+    function valleys() {
+      const far = new Float32Array(SW * SH), r = rad[0];
+      for (let p = 0; p < SH; p++) for (let q = 0; q < SW; q++) {
+        const i = p * ss, j = q * ss, dx = mean(i, j + r, r) - mean(i, j - r, r), dy = mean(i + r, j, r) - mean(i - r, j, r);
+        far[p * SW + q] = Math.hypot(dx, dy) / (2 * r * cell) > VALLEY_SIDE ? 0 : 1e9;
+      }
+      spread(far, SW, SH, cell * ss);
+      return Uint8Array.from(far, (d) => Math.min(255, d / 8));
+    }
     const tex = (d: Uint8Array, w: number, h: number, f: T.PixelFormat) => {
       const t = new T.DataTexture(d as any, w, h, f);
       t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.unpackAlignment = 1;
@@ -169,12 +153,13 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
       return t;
     };
     const surf = tex(px, W, H, T.RGBAFormat), ss = W > 400 ? 2 : 1, SW = Math.ceil(W / ss), SH = Math.ceil(H / ss);
-    const shd = tex(new Uint8Array(SW * SH).fill(255), SW, SH, T.RedFormat);
+    const land = tex(valleys(), SW, SH, T.RedFormat), baked = baker.make(height, W, H, cell);
+    const shores = water && shoreMap(water.shores, W, H, b, cell), wet = shores && tex(shores, W, H, T.RedFormat);
 
     // Mesh
     const row = (m: number) => { const o: number[] = []; for (let i = 0; i < m - 1; i += step) o.push(i); o.push(m - 1); return o; };
     const I = row(H), J = row(W), mw = J.length, mh = I.length, pos = new Float32Array(mw * mh * 3);
-    for (let i = 0, o = 0; i < mh; i++) for (let j = 0; j < mw; j++) { pos[o++] = -6 + J[j] * sx; pos[o++] = (g.h[I[i] * W + J[j]] - mn) * ys; pos[o++] = -dz / 2 + I[i] * sz; }
+    for (let i = 0, o = 0; i < mh; i++) for (let j = 0; j < mw; j++) { pos[o++] = -6 + J[j] * sx; pos[o++] = (height[I[i] * W + J[j]] - mn) * ys; pos[o++] = -dz / 2 + I[i] * sz; }
     const ix = new Uint32Array((mw - 1) * (mh - 1) * 6);
     for (let i = 0, o = 0; i < mh - 1; i++) for (let j = 0; j < mw - 1; j++) {
       const a = i * mw + j, c = a + mw;
@@ -186,7 +171,9 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     ge.setAttribute('position', new T.BufferAttribute(pos, 3));
     ge.setIndex(new T.BufferAttribute(ix, 1));
     const gr = new T.Group();
-    gr.add(new T.Mesh(ge, terr));
+    const first = new T.Mesh(ge, shape);
+    first.renderOrder = -5;
+    gr.add(first, new T.Mesh(ge, terr));
     const Y = (x: number, z: number) => {
       const j = clamp((x + 6) / sx, 0, W - 1.001), i = clamp((z + dz / 2) / sz, 0, H - 1.001), a = i | 0, c = j | 0, f = i - a, e = j - c;
       return (mix(mix(at(a, c), at(a, c + 1), e), mix(at(a + 1, c), at(a + 1, c + 1), e), f) - mn) * ys;
@@ -195,13 +182,17 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
       const x = -6 + ((lo - b[0]) / (b[2] - b[0])) * 12, z = -dz / 2 + ((b[3] - la) / (b[3] - b[1])) * dz;
       return new T.Vector3(x, Y(x, z), z);
     };
-    return { k, g, W, H, ys, sx, sz, dz, mn, hi, gr, Y, ll, km, surf, shd, ss, SW, SH };
+    const drop = () => { ge.dispose(); surf.dispose(); land.dispose(); wet?.dispose(); baker.dispose(baked); };
+    return { k, W, H, ys, sx, sz, dz, mn, hi, gr, ge, Y, ll, km, cell, surf, land, wet, baked, silt: water?.silt ?? 0, mirY: lakes.level === null ? NO_MIRROR : (lakes.level - mn) * ys, drop };
   }
 
   /** Point the terrain material at a model. */
   function use(m: any) {
-    U.surf.value = m.surf; U.shd.value = m.shd; U.kpu.value = m.km / 12;
+    U.surf.value = m.surf; U.shd.value = m.baked.shadow.texture; U.open.value = m.baked.open.texture; U.land.value = m.land; U.kpu.value = m.km / 12;
+    U.wet.value = m.wet ?? DRY; U.silt.value = m.silt; U.mirY.value = m.mirY;
     U.hs.value.set(1 / m.ys, m.mn);
+    const id = peakOf(m.k), { rock, dip, layers, ice, farm } = groundOf(id, BY[id]?.g, BY[id]?.e);
+    U.rockA.value.set(rock[0]); U.rockB.value.set(rock[1]); U.dip.value.set(...dip); U.layers.value = layers; U.ice.value = ice; U.farm.value = farm;
     U.uvT.value.set(6 + m.sx / 2, m.dz / 2 + m.sz / 2, 1 / (m.W * m.sx), 1 / (m.H * m.sz));
   }
 
@@ -218,7 +209,6 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     const c = (low: string, day: string, dusk: string, dark: string) => new T.Color(low).lerp(new T.Color(day), high)
       .lerp(new T.Color(dusk), clamp(night * 2, 0, 1)).lerp(new T.Color(dark), clamp(night * 2 - 1, 0, 1));
     U.sunC.value.set(moon ? '#a9c0ee' : '#ff9a55').lerp(new T.Color('#fff3df'), high).multiplyScalar(power);
-    U.sky.value.copy(c('#6f87b0', '#a9c6da', '#7b8bb8', '#465b8c'));
     const top = c('#5d7fa6', '#5fa3c4', '#33456f', '#0a1530'), hor = c('#ffc496', '#dcebea', '#b98a93', '#263858');
     const wx = mode === 'guide' ? settings.weather : 'clear';
     if (wx !== 'clear') {
@@ -228,45 +218,28 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     }
     U.fogC.value.setStyle('#' + hor.getHexString(), T.LinearSRGBColorSpace); // already a display colour: the shader mixes haze last
     U.fog.value = mode === 'home' ? 0.03 : wx === 'clear' ? 0.028 : wx === 'haze' ? 0.11 : 0.16;
-    if (host) host.style.background = `${night > 0.5 && wx === 'clear' ? starry((night - 0.5) * 2) : ''}linear-gradient(#${top.getHexString()},#${hor.getHexString()} 62%)`;
+    // the same colours as light: what the sky sends down, and how the picture is graded
+    const zenith = c('#6f87b0', '#a9c6da', '#7b8bb8', '#465b8c'), rim = c('#c9a08c', '#c4d6dc', '#a08fae', '#465b8c'), cloud = wx === 'clear' ? 0 : wx === 'haze' ? 0.6 : 0.9;
+    const rgb = (x: T.Color, by = 1): RGB => [x.r * by, x.g * by, x.b * by], grade = gradeAt(high, night, wx);
+    paintSky(U.env.value, { sun: U.sun.value.toArray() as RGB, sunC: rgb(U.sunC.value), zenith: rgb(zenith, SKY_POWER), rim: rgb(rim, SKY_POWER), ground: [0.2, 0.18, 0.15], cloud });
+    U.gLo.value.set(...grade.dark); U.gHi.value.set(...grade.bright); U.gSat.value = grade.colour;
+    U.glow.value.set(moon ? '#5f78b8' : '#ff9a4d').lerp(new T.Color('#fff0d0'), high).multiplyScalar(power * (1 - cloud * 0.8));
+    air.sky.top.value.setStyle('#' + top.getHexString(), T.LinearSRGBColorSpace); // shown as it is, like the haze
+    air.sky.night.value = night; air.sky.cover.value = cloud; air.sky.moon.value = moon ? 1 : 0;
+    air.dust.shade.value.copy(zenith).multiplyScalar(wx === 'snow' ? 1.6 : 0.5);
+    if (host) host.style.background = `linear-gradient(#${top.getHexString()},#${hor.getHexString()} 62%)`;
     const sea = mode === 'guide' ? settings.season : 'summer', k = cur?.k as string | undefined;
     U.aut.value = sea === 'autumn' ? 1 : sea === 'winter' ? 0.6 : 0;
     U.snow.value = sea === 'winter' ? 2350 : k && isLow(k) ? 4600 : 5050;
     U.green.value = k ? greenOf(k) : 1;
-    if (snowP) snowP.visible = wx === 'snow';
-    shade();
-    dirty = true;
+    if (mode === 'guide') air.fill(wx === 'snow' ? 'snow' : k && isLow(k) ? 'dust' : 'crystals');
+    if (cur) baker.cast(cur.baked, cur.cell, U.sun.value, cur.hi);
+    wake();
     return ['#' + top.getHexString(), '#' + hor.getHexString()];
   }
 
-  // Cast shadows on the CPU along the sun direction (cheap and stable on phones).
-  function shade() {
-    if (!cur) return;
-    const { g, W, H, ys, sx, shd, ss, SW, SH } = cur, out = shd.image.data as Uint8Array, s = U.sun.value, hl = Math.hypot(s.x, s.z);
-    const dx = s.x / hl, dz = s.z / hl, tan = s.y / hl, top = (cur.hi - cur.mn) * ys, h = g.h as Float32Array;
-    for (let p = 0; p < SH; p++) for (let r = 0; r < SW; r++) {
-      const i = Math.min(H - 1, p * ss), j = Math.min(W - 1, r * ss), y = (h[i * W + j] - cur.mn) * ys;
-      let l = 1, st = 1.5, d = st;
-      for (let k = 0; k < 64; k++) {
-        const a = (i + dz * d + 0.5) | 0, b = (j + dx * d + 0.5) | 0, D = d * sx;
-        if (a < 0 || b < 0 || a >= H || b >= W || y + D * tan > top) break;
-        const o = (h[a * W + b] - cur.mn) * ys - y - D * tan;
-        if (o > 0) { l = Math.min(l, 1 - Math.min(1, o / (D * 0.06 + 0.005))); if (l <= 0) break; }
-        st *= 1.06; d += st;
-      }
-      out[p * SW + r] = l * 255;
-    }
-    shd.needsUpdate = true;
-  }
-
-  function flake() {
-    const c = document.createElement('canvas');
-    c.width = c.height = 32;
-    const x = c.getContext('2d')!, g = x.createRadialGradient(16, 16, 2, 16, 16, 15);
-    g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = g; x.fillRect(0, 0, 32, 32);
-    return new T.CanvasTexture(c);
-  }
+  /** Something changed: draw, and let the particles drift for a while. They rest after that, to save the battery. */
+  function wake() { dirty = true; stirred = performance.now(); }
 
   function addRoute() {
     const RT = guide!.route, sc = guide!.scale ?? 1;
@@ -296,12 +269,6 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     ball.add(ring);
     line.visible = ball.visible = !guide!.air; // a flight must not look like a trail
     cur.gr.add(line, ball);
-    const q = new Float32Array(1500 * 3);
-    for (let i = 0; i < q.length; i++) q[i] = ((((Math.sin(i * 127.1) * 43758.5) % 1) + 1) % 1 - 0.5) * 6;
-    const sg = new T.BufferGeometry();
-    sg.setAttribute('position', new T.BufferAttribute(q, 3));
-    snowP = new T.Points(sg, new T.PointsMaterial({ color: '#fff', size: 0.034, map: flake(), transparent: true, opacity: 0.9, depthWrite: false }));
-    cur.gr.add(snowP);
   }
 
   const tmp = new T.Vector3(), want = new T.Vector3(), look = new T.Vector3(), lookW = new T.Vector3();
@@ -350,6 +317,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     const w = host.clientWidth, h = host.clientHeight;
     if (!w) return;
     R.setSize(w, h, false);
+    R.getDrawingBufferSize(U.res.value);
     cam.aspect = w / h;
     cam.fov = w < h ? 50 : 38;
     const wide = w > 900;
@@ -361,17 +329,18 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
   }
   new ResizeObserver(size).observe(document.body);
 
-  let seen = true, ready = false, key = '';
+  let seen = true, ready = false, key = '', stirred = 0, waited = 0;
   const io = new IntersectionObserver((e) => { for (const x of e) if (x.target === host) seen = x.isIntersecting; });
 
   /** Mount a terrain model into a stage element. */
   async function show(m: Mode, k: string, el: HTMLElement, opt: { focus?: { la: number; lo: number }; tags?: Tag[]; guide?: GuideHooks; look?: { la: number; lo: number } } = {}) {
-    const g = await img(k);
+    const [g, water] = await Promise.all([img(k), lakesOf(k)]);
     ready = false;
     mode = m; key = k; host = el; guide = opt.guide ?? null;
-    cur = build(k, g, small || m === 'home' ? 2 : 1);
+    cur = build(k, g, small || m === 'home' ? 2 : 1, water);
     use(cur);
     S.add(cur.gr);
+    air.group.visible = m === 'guide';
     host.prepend(cv);
     io.observe(host);
     snap = true;
@@ -414,6 +383,20 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     dirty = true;
   }
 
+  /** Move the particles and the ripples. Snow keeps falling; crystals and dust fade away when nobody touches the page. */
+  function drift(t: number, dt: number) {
+    const snowing = settings.weather === 'snow', d = air.dust, on = !calm.matches && (snowing || t - stirred < DRIFT_MS), goal = on ? (snowing ? 0.9 : 0.4) : calm.matches && snowing ? 0.9 : 0;
+    d.look.value.copy(look);
+    air.size(U.res.value.y, snowing);
+    waited += dt;
+    if (!on && d.fade.value === goal) return;
+    if (snowing && t - stirred >= DRIFT_MS && waited < SLOW_FRAME) return; // nobody is touching the page: half the frames will do
+    d.fade.value = Math.abs(goal - d.fade.value) < 0.01 || calm.matches ? goal : d.fade.value + (goal - d.fade.value) * Math.min(1, waited * 3);
+    if (!calm.matches) U.tm.value = d.tm.value += waited;
+    waited = 0;
+    dirty = true;
+  }
+
   let last = 0;
   R.setAnimationLoop((t) => {
     const dt = Math.min(0.05, (t - last) / 1000);
@@ -433,31 +416,42 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
       cam.position.lerp(want, e); look.lerp(lookW, e); cam.lookAt(look);
       snap = false;
       if (dirty && tags.length) { cam.updateMatrixWorld(); placeTags(); }
-      if (snowP?.visible) {
-        snowP.position.copy(look);
-        if (!calm.matches) {
-          const q = snowP.geometry.attributes.position;
-          for (let i = 1; i < q.array.length; i += 3) { q.array[i] -= dt * 0.5; if (q.array[i] < -3) q.array[i] += 6; }
-          q.needsUpdate = true;
-        }
-        dirty = true;
-      }
+      drift(t, dt);
     }
     if (mode === 'peak') { ctl?.update(); if (tags.length) { cam.updateMatrixWorld(); placeTags(); } }
-    if (dirty) { dirty = false; R.render(S, cam); }
+    if (dirty) { dirty = false; mirror.draw(cur, cam); R.render(S, cam); }
   });
   cv.addEventListener('webglcontextlost', (e) => e.preventDefault());
-  cv.addEventListener('webglcontextrestored', () => (dirty = true));
+  cv.addEventListener('webglcontextrestored', () => { if (cur) baker.renew(cur.baked, cur.cell); light(); });
+
+  /** The water of a model. A mountain without its lake is better than no mountain, so a failed download only leaves it dry. */
+  const lakesOf = (k: string) => waterOf(k).catch((e) => { console.warn('no lakes', k, e); return null; });
 
   /** Render a still of a peak's model into a card canvas, then restore the live scene. */
   async function thumb(c: HTMLCanvasElement) {
-    const k = c.dataset.k!, g = await img(`card/${k}`);
+    const k = c.dataset.k!, [g, water] = await Promise.all([img(`card/${k}`), lakesOf(k)]);
+    if (R.getContext().isContextLost()) throw new Error('no 3D right now'); // the card keeps its flat picture
     const pc = cur, pm = mode, ph = host, pp = cam.position.clone(), pq = cam.quaternion.clone(), pf = cam.fov;
-    const t = build(k, g);
-    use(t);
+    const t = build(k, g, 1, water), pa = air.group.visible;
+    air.group.visible = false;
     if (pc) pc.gr.visible = false;
     S.add(t.gr);
     cur = t; mode = 'peak'; host = null;
+    try { still(c, k, t); } finally {
+      S.remove(t.gr);
+      t.drop();
+      cur = pc; mode = pm; host = ph; air.group.visible = pa;
+      if (pc) pc.gr.visible = true;
+      cam.position.copy(pp); cam.quaternion.copy(pq); cam.fov = pf;
+      size();
+      if (pc) { use(pc); light(); }
+      dirty = true;
+    }
+  }
+
+  /** Draw one model, seen from its best side, with its sky into a card. */
+  function still(c: HTMLCanvasElement, k: string, t: any) {
+    use(t);
     const sky = light();
     const W = (c.width = Math.round(c.clientWidth * Math.min(devicePixelRatio, 2)));
     const H = (c.height = Math.round(c.clientHeight * Math.min(devicePixelRatio, 2)));
@@ -468,23 +462,15 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     else cam.position.set(p.x - d * 0.42, p.y * 0.55 + d * 0.2, p.z + d * 0.88 * z);
     cam.lookAt(p.x, p.y * 0.52, p.z);
     cam.updateMatrixWorld();
+    U.mirY.value = NO_MIRROR;
     R.render(S, cam);
     const x = c.getContext('2d')!, gr = x.createLinearGradient(0, 0, 0, H);
     gr.addColorStop(0, sky[0]); gr.addColorStop(0.62, sky[1]);
     x.fillStyle = gr; x.fillRect(0, 0, W, H);
     x.drawImage(R.domElement, 0, 0, W, H);
-    S.remove(t.gr);
-    t.gr.traverse((o: any) => o.geometry?.dispose());
-    t.surf.dispose(); t.shd.dispose();
-    cur = pc; mode = pm; host = ph;
-    if (pc) pc.gr.visible = true;
-    cam.position.copy(pp); cam.quaternion.copy(pq); cam.fov = pf;
-    size();
-    if (pc) { use(pc); light(); }
-    dirty = true;
   }
 
-  return { show, light, spin, thumb, poke: () => (dirty = true) };
+  return { show, light, spin, thumb, poke: wake };
 }
 
 export type Engine = ReturnType<typeof createEngine>;

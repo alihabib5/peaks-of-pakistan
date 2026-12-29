@@ -87,6 +87,13 @@ The Vercel Hobby plan is for non-commercial use. The A/B event receiver in `func
 | `scripts/map.py` | Draws the relief behind the interactive map (`public/map/`). Its two boxes must match `src/data/map.ts` |
 | `src/components/PeakMap.astro`, `src/scripts/map.ts` | The interactive map: drag, pinch, zoom, range filter and peak cards. Used on the home page and on All peaks |
 | `src/scripts/engine.ts` | The shared 3D engine (terrain, lighting, shadows, route, labels, card stills) |
+| `src/scripts/ground.ts` | The shader that paints the ground: rock layers, scree, glaciers, snow, forest, fields |
+| `src/lib/noise.ts`, `src/lib/ground.ts` | The computed patterns the shader reads, and the rock and ice of each mountain |
+| `src/lib/sky.ts` | The HDR sky that lights the ground and shows in water and ice, and the colour grade of the hour |
+| `src/scripts/bake.ts` | Works out once, on the graphics card, how much sky every point sees (ambient occlusion) and the soft shadows of the hour |
+| `src/scripts/air.ts` | The visible sky, and the snow, ice crystals or dust in the air |
+| `src/lib/water.ts`, `src/scripts/mirror.ts` | The real lakes and rivers, and the reflection of the mountains in the largest lake of a model |
+| `src/data/water.json`, `src/data/wet.json` | Lake and river outlines from OpenStreetMap. Written by `scripts/water.py <folder>`; do not edit by hand |
 | `src/scripts/stage.ts` | Opens a 3D scene: download progress, retries and the message when it cannot load |
 | `src/scripts/*.ts` | Page scripts: home, directory, peak, guide |
 | `src/styles/global.css` | All styles; colours and fonts are tokens at the top |
