@@ -92,6 +92,7 @@ for (const { name, width, height } of SIZES) {
       await expect(page.locator('#gstage canvas')).toBeAttached();
       await page.locator('#s2').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
       await page.locator('#scene summary').click();
+      await page.locator('#scene').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished))); // it slides up
       const sheet = await box(page, '#scene');
       expect(sheet.top).toBeGreaterThanOrEqual(0);
       expect(sheet.bottom).toBeLessThanOrEqual(height + 1);

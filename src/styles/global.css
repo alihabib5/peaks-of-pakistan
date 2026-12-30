@@ -141,7 +141,7 @@ input[type=search],select{background:var(--paper);color:var(--ink);border:2px so
 #feat{background:var(--cream)}
 #feat h2{color:var(--deep)}#feat .ur-k{color:var(--rust)}#feat>.wrap>p{color:var(--quiet)}
 .fgrid{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:300px;gap:18px}
-.fcard{position:relative;display:block;grid-column:span 2;background:var(--cream-2);border:0;border-radius:20px;color:var(--ink);overflow:clip;box-shadow:0 6px 0 var(--cream-2)}
+.fcard{position:relative;display:block;grid-column:span 2;background:linear-gradient(var(--sky),var(--dawn));border:0;border-radius:20px;color:var(--ink);overflow:clip;box-shadow:0 6px 0 var(--cream-2)}
 .fcard:nth-child(-n+2){grid-column:span 3;grid-row:span 1}
 .fcard canvas{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(var(--sky),var(--dawn));transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 .fcard:hover canvas{transform:scale(1.05)}
@@ -260,7 +260,7 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px}
 .ggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .ggrid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .gcard{display:flex;flex-direction:column;min-width:0;text-decoration:none;color:var(--ink);background:var(--paper);border-radius:20px;overflow:clip;box-shadow:0 6px 0 var(--cream-2)}
-.gcard .pic{position:relative;display:block;aspect-ratio:16/10;overflow:clip}.gcard canvas{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(var(--sky),var(--dawn));transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.gcard .pic{position:relative;display:block;aspect-ratio:16/10;overflow:clip;background:linear-gradient(var(--sky),var(--dawn))}.gcard canvas{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(var(--sky),var(--dawn));transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 .gcard:hover canvas{transform:scale(1.05)}.gcard:hover :is(h2,h3){color:var(--rust)}
 .gcard em{position:absolute;left:14px;top:14px;padding:5px 11px;border-radius:999px;background:var(--night);color:var(--paper);font:700 15px var(--sans);font-variant-numeric:tabular-nums}
 .gcard .txt{flex:1;display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px}.gcard h3{font-size:clamp(24px,2vw,30px);color:var(--deep);overflow-wrap:break-word;min-width:0}.gcard .way{color:var(--quiet)}
@@ -315,3 +315,28 @@ input[type=range]{height:44px}
 #dir .pmap{aspect-ratio:auto;height:calc(100svh - var(--head) - 28px)}
 }
 @media(max-height:500px) and (orientation:landscape) and (max-width:700px){#map .mside>.key{font-size:12px;gap:6px}.key i.p{margin-left:4px}#walk{--card:47vw}.hud div:nth-child(n+2){display:none}.step>div{padding:10px 14px 12px}.step h1{font-size:26px}.step h2{font-size:22px}.step .big{font-size:20px}.step p{font-size:14px;line-height:1.4}.step .row{margin-top:8px!important}}
+
+/* motion: short, once, and none at all for people who switch it off. Only opacity and transform move. */
+@media(prefers-reduced-motion:no-preference){
+html{scroll-behavior:smooth}
+.wait{opacity:0}.rise{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+canvas.drawn,.stage>canvas{animation:appear .6s ease-out}
+.btn,.ticket,.chips button,.ctl button,.zoom button,.fcard .pill{transition:transform .18s ease-out,box-shadow .18s ease-out,background-color .18s ease-out,border-color .18s ease-out}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--night)}.btn.alt:active,.chips button:active,.ctl button:active,.zoom button:active,.fcard:active .pill{transform:scale(.96)}
+#nav:popover-open{animation:drop .22s ease-out}.mcard{animation:rise .28s cubic-bezier(.2,.7,.2,1)}.scene[open]>div,details.q[open]>p{animation:appear .25s ease-out}
+}
+@media(prefers-reduced-motion:no-preference) and (max-width:900px),(prefers-reduced-motion:no-preference) and (max-height:500px){.scene[open]{animation:sheet .2s cubic-bezier(.2,.8,.2,1)}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+@keyframes appear{from{opacity:0}}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+@keyframes sheet{from{transform:translateY(16px);opacity:0}}/* a short way: a quick tap must find the buttons in place */
+@media print{.wait,.step>div{opacity:1!important}}
+.step>div:has(:focus-visible){opacity:1!important;pointer-events:auto!important}/* a passed card comes back for the keyboard */
+/* from page to page: the header stays, the rest blends over (browsers without this simply change page) */
+@media(prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+body>header{view-transition-name:site-header}
+::view-transition-old(root){animation:appear .16s ease-in reverse both}
+::view-transition-new(root){animation:arrive .3s cubic-bezier(.2,.7,.2,1) .08s both}
+}
+@keyframes arrive{from{opacity:0;transform:translateY(14px)}}

@@ -20,7 +20,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 
 /** at: the stop to stand at, 0 for the opening view. */
 async function draw({ file, page: path, title, line, at = 0 }) {
-  const page = await browser.newPage({ viewport: SIZE });
+  const page = await browser.newPage({ viewport: SIZE, reducedMotion: 'reduce' });
   await page.goto(base + path);
   await page.waitForSelector('#gstage > canvas', { timeout: 60000 });
   await page.addStyleTag({ content: HIDE });
