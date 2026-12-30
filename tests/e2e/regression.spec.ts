@@ -78,6 +78,8 @@ test('season buttons keep one choice pressed', async ({ page }) => {
   await page.goto('/guides/makra/');
   await expect(page.locator('#gstage > canvas')).toBeVisible();
   if (!(await page.locator('#scene').getAttribute('open').then((v) => v !== null))) await page.locator('#scene summary').click();
+  // while a button moves, Playwright scrolls the page to try again, and scrolling closes the panel
+  await page.locator('#scene').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
   await page.getByRole('button', { name: 'Winter' }).click();
   await expect(page.locator('[data-k=season] [aria-pressed=true]')).toHaveText(['Winter']);
 });

@@ -73,6 +73,10 @@ const cur = (k: string) => (nav === k ? 'page' : undefined);
       <p class="made">Developed by {MAKER.name}. Follow them on <a href={MAKER.linkedin}>LinkedIn</a> and <a href={MAKER.instagram}>Instagram</a>.</p></div>
     <p>Elevation: Mapzen terrain tiles, with SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; for K2 and the full route guides except Makra, Copernicus DEM, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Trails: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Peak list: Wikidata and Wikipedia. The map shows relief only and does not mark any border.</p>
   </div></footer>
-  <script>import '../scripts/ab';</script>
+  <script>
+    import '../scripts/ab';
+    import { initMotion } from '../scripts/motion';
+    initMotion();
+  </script>
 </body>
 </html>

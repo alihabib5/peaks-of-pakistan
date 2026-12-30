@@ -76,7 +76,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     open: { value: null as T.Texture | null }, land: { value: null as T.Texture | null }, wet: { value: DRY as T.Texture }, mir: { value: null as T.Texture | null }, env: { value: skyTexture() },
     sun: { value: new T.Vector3() }, sunC: { value: new T.Color() }, glow: { value: new T.Color() }, fogC: { value: new T.Color() },
     gLo: { value: new T.Vector3(1, 1, 1) }, gHi: { value: new T.Vector3(1, 1, 1) }, gSat: { value: 1 }, res: { value: new T.Vector2(1, 1) }, mirY: { value: NO_MIRROR }, silt: { value: 0 }, tm: { value: 0 },
-    fog: { value: 0.02 }, snow: { value: 4500 }, green: { value: 1 }, aut: { value: 0 }, pi: { value: 0 },
+    fog: { value: 0.02 }, snow: { value: 4500 }, green: { value: 1 }, aut: { value: 0 }, pi: { value: 0 }, drawn: { value: 1 },
     rockA: { value: new T.Color() }, rockB: { value: new T.Color() }, dip: { value: new T.Vector3() }, layers: { value: 1 }, ice: { value: NEVER }, farm: { value: 0 },
   };
   // The shape alone goes first, without colour, so that slopes hidden behind others are never shaded.
@@ -259,10 +259,10 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
       return mix(lens[(i - 1) * per], lens[i * per], clamp((k - a) / (b - a), 0, 1)) / all;
     };
     const m = new T.ShaderMaterial({
-      uniforms: { p: U.pi, g: { value: guide!.guess ? onCurve(guide!.guess) : 2 }, n: { value: guide!.km / (0.03 * cur.km * sc) } },
+      uniforms: { p: U.pi, d: U.drawn, g: { value: guide!.guess ? onCurve(guide!.guess) : 2 }, n: { value: guide!.km / (0.03 * cur.km * sc) } },
       vertexShader: 'varying float u;void main(){u=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z-=.0012*gl_Position.w;}',
       // past g the line is an estimate, drawn as dashes
-      fragmentShader: 'varying float u;uniform float p,g,n;void main(){if(u>g&&fract((u-g)*n)>.55)discard;gl_FragColor=vec4(u<=p?vec3(1.,.42,.05):vec3(1.),1.);}',
+      fragmentShader: 'varying float u;uniform float p,d,g,n;void main(){if(u>d)discard;if(u>g&&fract((u-g)*n)>.55)discard;gl_FragColor=vec4(u<=p?vec3(1.,.42,.05):vec3(1.),1.);}',
     });
     line = new T.Mesh(new T.TubeGeometry(curve, Math.max(700, RT.length * 2), 0.013 * sc, 6), m);
     ball = new T.Mesh(new T.SphereGeometry(0.05 * sc, 20, 14), new T.MeshBasicMaterial({ color: '#ff7a1a', depthTest: false, transparent: true }));
@@ -272,6 +272,20 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     ball.add(ring);
     line.visible = ball.visible = !guide!.air; // a flight must not look like a trail
     cur.gr.add(line, ball);
+  }
+
+  /* opening of a guide: the camera settles over the mountain while the trail draws itself; scrolling on ends it */
+  const OPENING = 2.2, BACK = 1.22; // seconds, and how much further away the camera starts
+  const HITCH = 0.5; // seconds: the most that one frame can move it on
+  let opening = 1;
+  function settle() {
+    look.copy(lookW);
+    cam.position.copy(want).sub(lookW).multiplyScalar(BACK).add(lookW);
+  }
+  function drawTrail(dt: number) {
+    opening = guide!.prog.s > 0.05 ? 1 : Math.min(1, opening + dt / OPENING);
+    U.drawn.value = opening * opening * (3 - 2 * opening);
+    dirty = true;
   }
 
   const tmp = new T.Vector3(), want = new T.Vector3(), look = new T.Vector3(), lookW = new T.Vector3();
@@ -416,7 +430,7 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
 
   let last = 0;
   R.setAnimationLoop((t) => {
-    const dt = Math.min(0.05, (t - last) / 1000);
+    const passed = (t - last) / 1000, dt = Math.min(0.05, passed);
     last = t;
     if (!cur || !ready || !seen || !host || !host.clientWidth) return;
     if (mode === 'home') {
@@ -428,7 +442,10 @@ export function createEngine(TERRAIN: Record<string, TerrainMeta>, BY: Record<st
     }
     if (mode === 'guide') {
       guideCam();
-      const e = snap || calm.matches ? 1 : 1 - Math.exp(-dt * 5);
+      if (snap && !calm.matches && guide!.prog.s < 0.02) { opening = 0; snap = false; settle(); }
+      const real = Math.min(HITCH, passed); // the opening keeps to the clock, so it is as short on a slow device
+      if (opening < 1) drawTrail(real);
+      const e = snap || calm.matches ? 1 : 1 - Math.exp(opening < 1 ? -real * 1.8 : -dt * 5);
       if (snap || cam.position.distanceTo(want) > 0.002 || look.distanceTo(lookW) > 0.002) dirty = true;
       cam.position.lerp(want, e); look.lerp(lookW, e); cam.lookAt(look);
       snap = false;

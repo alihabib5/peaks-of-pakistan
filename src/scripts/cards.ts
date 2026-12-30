@@ -15,6 +15,7 @@ export function watchCards(selector: string): (draw?: Draw) => void {
     const draw = await ready;
     const failed = (e: unknown) => console.error('card picture', c.dataset.k, e);
     try { await draw(c); } catch (e) { await (e instanceof DownloadError ? failed(e) : flat(c).catch(failed)); }
+    c.classList.add('drawn'); // fades the picture in
   };
   const io = new IntersectionObserver((es) => {
     for (const e of es) if (e.isIntersecting) {

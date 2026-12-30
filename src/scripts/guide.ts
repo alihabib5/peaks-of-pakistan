@@ -11,6 +11,8 @@ const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 // the same limits as the phone layout in global.css
 const compact = matchMedia('(max-width:900px),(max-height:500px)'), sideways = matchMedia('(max-height:500px) and (orientation:landscape)');
+const GLIDE = 110; // ms: how closely the walker follows the scroll position
+const CLEAR = 0.3, FADED = 0.5; // a stop card starts to fade, and is gone, this far from its stop (1 = the next stop)
 const PLAY = '<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 3.5v13l11-6.5z"/></svg>';
 const PAUSE = '<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 4h3.6v12H5zm6.4 0H15v12h-3.6z"/></svg>';
 
@@ -87,10 +89,32 @@ export async function initGuide() {
         s = i + (n ? clamp((mid - c) / (n.top + n.height / 2 - c), 0, 1) : 0);
       }
     });
+    goal = s;
+    if (calm.matches || !started) { started = true; place(s); } else if (!gliding) { then = performance.now(); gliding = requestAnimationFrame(glide); }
+    // a card is clear at its own stop and gone before it reaches the next card or the chart
+    if (!calm.matches) steps.forEach((el, i) => {
+      const card = el.firstElementChild as HTMLElement, clear = clamp((FADED - Math.abs(s - i)) / (FADED - CLEAR), 0, 1);
+      card.style.opacity = clear === 1 ? '' : clear.toFixed(3);
+      card.style.pointerEvents = clear < 0.3 ? 'none' : '';
+    });
+  }
+
+  /* the walker glides after the scroll position, so that a mouse wheel moves it as evenly as a finger does */
+  let goal = 0, shown = 0, gliding = 0, then = 0, started = false;
+  function place(s: number) {
     const i = Math.floor(s), f = s - i, e = f * f * (3 - 2 * f), ks = [0, ...ST.map((x) => x.k)];
+    shown = s;
     prog.s = i + e;
     prog.k = mix(ks[i], ks[Math.min(i + 1, LAST)], e);
     markProf(prog.k);
+    G?.poke();
+  }
+  function glide(now: number) {
+    // a frame can carry a time from just before the scroll: never step backwards, or the walker leaves the trail
+    const s = mix(goal, shown, Math.exp(-Math.max(0, now - then) / GLIDE)), there = Math.abs(goal - s) < 0.001;
+    then = now;
+    gliding = there ? 0 : requestAnimationFrame(glide);
+    place(there ? goal : s);
   }
 
   /* phones: which part of the picture the cards and the chart leave open at each stop */
@@ -102,6 +126,7 @@ export async function initGuide() {
       if (sideways.matches) return { left: card.getBoundingClientRect().right, right, top: 0, bottom: top };
       return { left: 0, right, top: top + chart.offsetHeight, bottom: screen - card.offsetHeight - parseFloat(getComputedStyle(el).paddingBottom) };
     });
+    readScroll(); // turning the phone can bring another card into view
     G?.reframe();
   }
   function room(s: number): Room | null {
@@ -118,7 +143,7 @@ export async function initGuide() {
   const goStep = (i: number) => {
     stop();
     lastGo = { i, t: performance.now() };
-    $('#s' + i).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
+    $('#s' + i).scrollIntoView({ behavior: calm.matches ? 'instant' : 'smooth', block: 'center' });
   };
   ps.addEventListener('click', (e) => { const g = (e.target as Element).closest('[data-i]') as HTMLElement | null; if (g) goStep(+g.dataset.i!); });
   ps.addEventListener('keydown', (e) => {
@@ -146,7 +171,7 @@ export async function initGuide() {
     const f = (n: number) => {
       y += (n - l) * 0.2;
       l = n;
-      scrollTo(0, y);
+      scrollTo({ top: y, behavior: 'instant' });
       playing = y < end ? requestAnimationFrame(f) : (stop(), 0);
     };
     playing = requestAnimationFrame(f);
