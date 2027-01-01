@@ -1,0 +1,11 @@
+/* Only the macron letters in names (ā ē ī ō ū), cut from Archivo's latin-ext file (SIL OFL 1.1): 6 KB instead of 84 KB.
+   Declared after wdth.css, so browsers try it first for these letters; any other extended letter still uses the full file. */
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url(../assets/fonts/archivo-macrons.woff2) format('woff2-variations');
+  unicode-range: U+0100-0101, U+0112-0113, U+012A-012B, U+014C-014D, U+016A-016B;
+}

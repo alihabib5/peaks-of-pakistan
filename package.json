@@ -12,7 +12,8 @@
     "og": "node scripts/og.mjs",
     "test:site": "node --test \"tests/site/*.test.mjs\"",
     "test:e2e": "playwright test",
-    "test:slow": "playwright test --project=slow-network"
+    "test:slow": "playwright test --project=slow-network",
+    "verify": "npm run check && npm test && npm run build && npm run test:site"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
